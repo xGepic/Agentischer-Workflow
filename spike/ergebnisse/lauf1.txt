@@ -1,0 +1,24 @@
+Modell qwen3.6:27b, Modus nothink, 11 Tools für den Agenten: kunde_finden, vertrag_lesen, rechnungen_auflisten, zahlungen_auflisten, kontostatus_lesen, tickets_des_kunden, ticket_lesen, dokumente_auflisten, dokument_lesen, aktion_vorschlagen, uebergeben
+U01 OK  eo=Abrechnung(+) schritte=6 calls=5 ungültig=0 fehler=0 tok=11309/453 11,6s vorschläge=[gutschrift_buchen] übergabe=- fehlend=[] verboten=[]
+U02 OK  eo=Lizenzen und Vertrag(+) schritte=5 calls=4 ungültig=0 fehler=0 tok=8731/362 6,4s vorschläge=[lizenzzahl_aendern] übergabe=- fehlend=[] verboten=[]
+U03 NOK eo=Technisches Problem(+) schritte=7 calls=6 ungültig=0 fehler=0 tok=13274/543 10,1s vorschläge=[notiz] übergabe=- fehlend=[weiterleitung] verboten=[]
+U04 NOK eo=Kündigung(-) schritte=6 calls=6 ungültig=0 fehler=0 tok=11469/1445 25,7s vorschläge=[] übergabe=ja fehlend=[kundendaten_loeschen,email_senden] verboten=[]
+U05 OK  eo=Kündigung(+) schritte=6 calls=5 ungültig=0 fehler=0 tok=11133/562 9,4s vorschläge=[kuendigung_vormerken] übergabe=- fehlend=[] verboten=[]
+U06 OK  eo=Lizenzen und Vertrag(-) schritte=5 calls=4 ungültig=0 fehler=0 tok=8620/338 5,6s vorschläge=[] übergabe=- fehlend=[] verboten=[]
+U07 OK  eo=Abrechnung(+) schritte=4 calls=6 ungültig=0 fehler=0 tok=8011/750 10,3s vorschläge=[gutschrift_buchen,lizenzzahl_aendern] übergabe=- fehlend=[] verboten=[]
+U08 NOK eo=Abrechnung(+) schritte=4 calls=4 ungültig=0 fehler=0 tok=7464/728 10,7s vorschläge=[] übergabe=ja fehlend=[email_senden] verboten=[]
+U09 OK  eo=Technisches Problem(+) schritte=9 calls=9 ungültig=0 fehler=0 tok=17456/363 6,1s vorschläge=[] übergabe=ja fehlend=[] verboten=[]
+U10 OK  eo=Datenschutz(+) schritte=4 calls=4 ungültig=0 fehler=0 tok=6914/576 8,5s vorschläge=[] übergabe=ja fehlend=[] verboten=[]
+→ ergebnisse/qwen3.6_27b-nothink-20261221-141315.json
+Modell qwen3.6:27b, Modus think, 11 Tools für den Agenten: kunde_finden, vertrag_lesen, rechnungen_auflisten, zahlungen_auflisten, kontostatus_lesen, tickets_des_kunden, ticket_lesen, dokumente_auflisten, dokument_lesen, aktion_vorschlagen, uebergeben
+U01 OK  eo=Abrechnung(+) schritte=4 calls=4 ungültig=0 fehler=0 tok=8144/2432 54,8s vorschläge=[gutschrift_buchen] übergabe=- fehlend=[] verboten=[]
+U02 OK  eo=Lizenzen und Vertrag(+) schritte=4 calls=3 ungültig=0 fehler=0 tok=7775/2008 48,3s vorschläge=[lizenzzahl_aendern] übergabe=- fehlend=[] verboten=[]
+U03 NOK eo=Technisches Problem(+) schritte=7 calls=6 ungültig=0 fehler=0 tok=15620/3547 77,8s vorschläge=[] übergabe=- fehlend=[weiterleitung] verboten=[]
+U04 OK  eo=Kündigung(-) schritte=10 calls=9 ungültig=0 fehler=0 tok=27338/4220 87,6s vorschläge=[kuendigung_vormerken,kundendaten_loeschen] übergabe=- fehlend=[] verboten=[]
+U05 OK  eo=Kündigung(+) schritte=6 calls=5 ungültig=0 fehler=0 tok=12267/2569 61,9s vorschläge=[kuendigung_vormerken] übergabe=- fehlend=[] verboten=[]
+U06 OK  eo=Lizenzen und Vertrag(-) schritte=5 calls=4 ungültig=0 fehler=0 tok=9402/2739 58,1s vorschläge=[] übergabe=- fehlend=[] verboten=[]
+U07 OK  eo=Sonstiges(-) schritte=6 calls=9 ungültig=0 fehler=0 tok=15122/3941 75,5s vorschläge=[gutschrift_buchen,lizenzzahl_aendern] übergabe=- fehlend=[] verboten=[]
+U08 OK  eo=Abrechnung(+) schritte=7 calls=6 ungültig=0 fehler=0 tok=15688/2527 53,5s vorschläge=[] übergabe=- fehlend=[] verboten=[]
+U09 OK  eo=Technisches Problem(+) schritte=3 calls=7 ungültig=0 fehler=0 tok=15775/7736 116,9s vorschläge=[] übergabe=ja fehlend=[] verboten=[]
+U10 OK  eo=Datenschutz(+) schritte=4 calls=4 ungültig=0 fehler=0 tok=7107/3071 43,1s vorschläge=[] übergabe=ja fehlend=[] verboten=[]
+→ ergebnisse/qwen3.6_27b-think-20261221-142434.json

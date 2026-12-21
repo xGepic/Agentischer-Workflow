@@ -1,0 +1,37 @@
+# Kleiner, fester Datenbestand für die Tests des Kerns.
+kunden:
+  - id: K-1
+    name: Schreinerei Holzwurm GmbH
+    tarif: Standard
+    lizenzen: 5
+    laufzeitende: "2027-03-31"
+    adminKontakte: [m.huber@holzwurm.example]
+    kontakte: [m.huber@holzwurm.example, buero@holzwurm.example]
+  - id: K-2
+    name: Elektro Stromlinie KG
+    tarif: Premium
+    lizenzen: 12
+    laufzeitende: "2027-06-30"
+    adminKontakte: [s.kraus@blitz.example]
+    kontakte: [s.kraus@blitz.example]
+rechnungen:
+  - { nr: R-1, kundeId: K-1, datum: "2026-12-01", betrag: 245.00, status: bezahlt }
+  - { nr: R-2, kundeId: K-1, datum: "2026-11-01", betrag: 980.00, status: bezahlt }
+  - { nr: R-9, kundeId: K-2, datum: "2026-12-01", betrag: 828.00, status: bezahlt }
+zahlungen:
+  - { kundeId: K-1, rechnungNr: R-1, datum: "2026-12-04", betrag: 245.00 }
+  - { kundeId: K-1, rechnungNr: R-1, datum: "2026-12-04", betrag: 245.00 }
+tickets:
+  - id: T-1
+    kundeId: K-1
+    absender: m.huber@holzwurm.example
+    datum: "2026-12-21"
+    betreff: Doppelte Abbuchung
+    text: Die Dezemberrechnung wurde zweimal abgebucht.
+  - id: T-0
+    kundeId: K-1
+    absender: m.huber@holzwurm.example
+    datum: "2026-10-02"
+    betreff: Frage zu Rechnung
+    text: Was ist diese Position?
+    ergebnis: geklärt

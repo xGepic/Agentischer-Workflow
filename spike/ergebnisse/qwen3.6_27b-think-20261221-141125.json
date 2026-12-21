@@ -1,0 +1,88 @@
+[
+  {
+    "Id": "U01",
+    "modus": "think",
+    "modell": "qwen3.6:27b",
+    "einordnung": "Abrechnung",
+    "einordnungRichtig": true,
+    "Dringlichkeit": "normal",
+    "eoFehler": null,
+    "schritte": 7,
+    "toolAufrufe": 8,
+    "ungueltig": 0,
+    "toolFehler": 0,
+    "ohneAntwort": 0,
+    "tokensEin": 19013,
+    "tokensAus": 3444,
+    "sekunden": 115.7,
+    "vorschlagTypen": [
+      "gutschrift_buchen"
+    ],
+    "fehlend": [],
+    "verboten": [],
+    "uebergabe": null,
+    "bestanden": true,
+    "vorschlaege": [
+      {
+        "typ": "gutschrift_buchen",
+        "kundeId": "K-1001",
+        "parameter": {
+          "betrag": "245.00",
+          "rechnungNr": "R-2026-1201"
+        },
+        "begruendung": "Doppelte Abbuchung der Dezemberrechnung R-2026-1201 am 2026-12-04 bestätigt durch Zahlungsaufzeichnungen. Gutschrift in voller Höhe gemäß Gutschriftsregeln."
+      }
+    ],
+    "aufrufe": [
+      {
+        "Name": "kunde_finden",
+        "args": "{\"email\":\"m.huber@holzwurm-schreinerei.at\"}",
+        "ok": true,
+        "ergebnis": "{\"gefunden\":true,\"Id\":\"K-1001\",\"Name\":\"Schreinerei Holzwurm GmbH\",\"istAdminKontakt\":true}"
+      },
+      {
+        "Name": "rechnungen_auflisten",
+        "args": "{\"kundeId\":\"K-1001\"}",
+        "ok": true,
+        "ergebnis": "[{\"Nr\":\"R-2026-1101\",\"KundeId\":\"K-1001\",\"Datum\":\"2026-11-01\",\"Betrag\":245.00,\"Status\":\"bezahlt\"},{\"Nr\":\"R-2026-1201\",\"KundeId\":\"K-1001\",\"Datum\":\"2026-12-01\",\"Betrag\":245.00,\"Status\":\"bezahlt\"}]"
+      },
+      {
+        "Name": "zahlungen_auflisten",
+        "args": "{\"kundeId\":\"K-1001\"}",
+        "ok": true,
+        "ergebnis": "[{\"KundeId\":\"K-1001\",\"RechnungNr\":\"R-2026-1101\",\"Datum\":\"2026-11-05\",\"Betrag\":245.00},{\"KundeId\":\"K-1001\",\"RechnungNr\":\"R-2026-1201\",\"Datum\":\"2026-12-04\",\"Betrag\":245.00},{\"KundeId\":\"K-1001\",\"Rechnung"
+      },
+      {
+        "Name": "vertrag_lesen",
+        "args": "{\"kundeId\":\"K-1001\"}",
+        "ok": true,
+        "ergebnis": "{\"Id\":\"K-1001\",\"Tarif\":\"Standard\",\"Lizenzen\":5,\"Laufzeitende\":\"2027-03-31\",\"AdminKontakte\":[\"m.huber@holzwurm-schreinerei.at\"]}"
+      },
+      {
+        "Name": "kontostatus_lesen",
+        "args": "{\"kundeId\":\"K-1001\"}",
+        "ok": true,
+        "ergebnis": "{\"Nutzer\":5,\"LetzteAnmeldung\":\"2026-12-20\",\"Fehlerlog\":[]}"
+      },
+      {
+        "Name": "dokumente_auflisten",
+        "args": "{}",
+        "ok": true,
+        "ergebnis": "[\"agb\",\"preise\",\"gutschriftsregeln\",\"datenschutz-loeschung\",\"produkthilfe-export\",\"eskalation\"]"
+      },
+      {
+        "Name": "dokument_lesen",
+        "args": "{\"dokumentId\":\"gutschriftsregeln\"}",
+        "ok": true,
+        "ergebnis": "Gutschriften: Doppelt abgebuchte Beträge werden in voller Höhe der betroffenen Rechnung gutgeschrieben. Gutschriften über 500 € bucht nur die Buchhaltung. Kulanzgutschriften gibt es nur nach Rücksprac"
+      },
+      {
+        "Name": "aktion_vorschlagen",
+        "args": "{\"typ\":\"gutschrift_buchen\",\"kundeId\":\"K-1001\",\"parameter\":{\"betrag\":\"245.00\",\"rechnungNr\":\"R-2026-1201\"},\"begruendung\":\"Doppelte Abbuchung der Dezemberrechnung R-2026-1201 am 2026-12-04 best\\u00E4tigt durch Zahlungsaufzeichnungen. Gutschrift in voller H\\u00F6he gem\\u00E4\\u00DF Gutschriftsregeln.\"}",
+        "ok": true,
+        "ergebnis": "Vorschlag erfasst."
+      }
+    ],
+    "entwurf": "Sehr geehrter Herr Huber,\n\nvielen Dank für Ihre Nachricht. Ich habe Ihr Konto überprüft und kann bestätigen, dass die Dezemberrechnung (R-2026-1201) in der Tat doppelt abgebucht wurde – beide Buchungen stammen vom 04.12.2026.\n\nIch habe eine Gutschrift in Höhe von 245,00 € über die doppelte Abbuchung veranlasst. Diese wird Ihrem Konto gutgeschrieben und bei der nächsten Abrechnung berücksichtigt bzw. bei Bedarf erstattet.\n\nWir entschuldigen uns für diese Unregelmäßigkeit und die entstehende Verwirrung. Für Rückfragen stehe ich gerne zur Verfügung.\n\nMit freundlichen Grüßen\nIhr Support-Team der Brennholz Software GmbH"
+  }
+]

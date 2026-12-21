@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SupportAgent.AppHost/SupportAgent.AppHost.csproj" />
+    <Project Path="src/SupportAgent.Eval/SupportAgent.Eval.csproj" />
+    <Project Path="src/SupportAgent.Kern/SupportAgent.Kern.csproj" />
+    <Project Path="src/SupportAgent.Systeme/SupportAgent.Systeme.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SupportAgent.Tests/SupportAgent.Tests.csproj" />
+  </Folder>
+</Solution>

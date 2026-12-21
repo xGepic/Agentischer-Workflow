@@ -1,0 +1,5 @@
+# Eigener schlanker Agent-Loop in .NET statt Orchestrierungs-Framework
+
+Der Loop (Modellaufruf, Tool-Aufrufe, Grenzwerte für Schritte und Tokens, Unterbrechung zur Freigabe, Tracing) ist selbst geschrieben, in C#. Die Systeme werden über das offizielle MCP-C#-SDK angebunden. LangGraph, das Claude Agent SDK oder das OpenAI Agents SDK würden Python bzw. TypeScript in den Laufzeitpfad bringen und genau die Teile verstecken, die das Projekt zeigen soll. Das Microsoft Agent Framework wäre die naheliegende .NET-Alternative. Gegen dieses Framework entscheidet derselbe Grund: Es versteckt genau die Teile, die das Projekt zeigen soll.
+
+Für den Modellaufruf nutzen wir `Microsoft.Extensions.AI` (`IChatClient`) mit OllamaSharp. Damit bekommen wir OpenTelemetry-Spans nach den GenAI-Konventionen, MCP-Tools lassen sich direkt als `AIFunction` übergeben, und das Modell lässt sich austauschen. Die automatische Tool-Ausführung (`UseFunctionInvocation`) nutzen wir bewusst nicht, denn sonst läge der Loop wieder in einer Bibliothek.
