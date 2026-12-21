@@ -1,9 +1,9 @@
 {
-  "hinweis": "Hypothetische Kosten (ADR 0003): Die Tokens stammen vom lokalen Modell qwen3.6:27b und werden mit dem Listenpreis eines günstigen Cloud-Modells bewertet. Der Tokenizer des Cloud-Modells zählt anders, die Zahl ist eine Größenordnung, keine Rechnung.",
+  "hinweis": "Hypothetische Kosten (ADR 0003): Die Tokens stammen vom lokalen Modell qwen3.6:27b und werden mit dem Listenpreis eines günstigen Cloud-Modells bewertet. Der Tokenizer des Cloud-Modells zählt anders, die Zahl ist eine Größenordnung, keine Rechnung. Listenpreis 0,10 / 0,50 USD pro Million Tokens, umgerechnet mit dem EZB-Referenzkurs vom 2026-12-18 (1 EUR = 1,0704 USD, https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml).",
   "modell": "Claude Haiku 5.5 (claude-haiku-5-5), Prompts bis 100.000 Tokens",
-  "eingabeProMillion": 0.10,
-  "ausgabeProMillion": 0.50,
-  "waehrung": "USD",
+  "eingabeProMillion": 0.0934,
+  "ausgabeProMillion": 0.4671,
+  "waehrung": "EUR",
   "stand": "2026-12-21",
   "quelle": "https://platform.claude.com/docs/en/about-claude/pricing"
 }

@@ -7,7 +7,7 @@ namespace SupportAgent.Tests;
 public sealed class TelemetrieTests(SystemeFixture systeme) : IAsyncLifetime
 {
     static readonly Ticket Doppelt = new("T-1", "m.huber@holzwurm.example", "Doppelte Abbuchung", "Die Dezemberrechnung wurde zweimal abgebucht.");
-    static readonly Preis Testpreis = new("Testmodell", EingabeProMillion: 1.00m, AusgabeProMillion: 2.00m, Waehrung: "USD", Stand: "2026-12-21", Quelle: "https://example.org/preise");
+    static readonly Preis Testpreis = new("Testmodell", EingabeProMillion: 1.00m, AusgabeProMillion: 2.00m, Waehrung: "EUR", Stand: "2026-12-21", Quelle: "https://example.org/preise");
 
     public Task InitializeAsync() => systeme.ZuruecksetzenAsync();
     public Task DisposeAsync() => Task.CompletedTask;
