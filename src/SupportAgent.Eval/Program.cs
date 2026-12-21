@@ -28,12 +28,14 @@ var kostenDatei = Environment.GetEnvironmentVariable("KOSTEN_PFAD") ?? Path.Comb
 var preis = File.Exists(kostenDatei) ? JsonSerializer.Deserialize<Preis>(File.ReadAllText(kostenDatei), new JsonSerializerOptions(JsonSerializerDefaults.Web)) : null;
 
 var systeme = new Dictionary<string, McpClient>();
-// Jedes System, dessen Adresse Aspire übergibt (services__<name>__http__0).
+using var http = new HttpClient();
+// Jedes System, dessen Adresse Aspire übergibt (services__<name>__http__0), mit frisch geladenem Datenbestand.
 foreach (var (name, url) in Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
     .Select(e => (Name: e.Key.ToString()!, Url: e.Value?.ToString() ?? ""))
     .Where(e => e.Name.StartsWith("services__") && e.Name.EndsWith("__http__0"))
     .Select(e => (e.Name["services__".Length..^"__http__0".Length], e.Url)))
 {
+    (await http.PostAsync(new Uri(new Uri(url), "reset"), null)).EnsureSuccessStatusCode();
     systeme[name] = await McpClient.CreateAsync(new HttpClientTransport(new() { Endpoint = new Uri(new Uri(url), "mcp"), Name = name }));
 }
 

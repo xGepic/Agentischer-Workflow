@@ -240,6 +240,6 @@ Alles läuft lokal mit Ollama und einer Grafikkarte (ADR 0003). Die Website zeig
 ## Weitere Hinweise
 
 - **Größtes Risiko, durch den Spike entschärft:** ob `qwen3.6:27b` über Ollama zuverlässig Tool Calling beherrscht. Der Agent sieht 11 Tools, weil die schreibenden nie bei ihm ankommen. In 20 Durchläufen gab es keinen ungültigen Aufruf. `ModelContextProtocol`, `Microsoft.Extensions.AI`, OllamaSharp und Aspire laufen unter .NET 11.
-- Die Kürzung auf 4.000 Zeichen pro Tool-Ergebnis ist noch ungemessen, weil im Spike kein Ergebnis annähernd so lang war. Sie wird mit dem Datenbestand aus Ticket 11 geprüft.
+- Die Kürzung auf 4.000 Zeichen pro Tool-Ergebnis greift beim Datenbestand aus Ticket 11 nicht: Das längste Dokument hat 816 Zeichen, die Dokumentliste 852, keine Liste eines Kunden mehr als 1.500. Sie bleibt als Schutz für unerwartet lange Ergebnisse.
 - Reihenfolge: Spike zuerst, die Demo-Seite als letzter Schritt.
 - Lizenz MIT wie bei den anderen Projekten. Der Ordner ist noch kein Git-Repo. `git init` kommt mit dem ersten Code.
