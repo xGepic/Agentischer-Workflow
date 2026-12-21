@@ -4,12 +4,12 @@
 
 **Blockiert durch:** 01: Spike: Tool Calling mit qwen3.6:27b
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Das Projekt startet mit einem Befehl über den Aspire AppHost, Ollama wird nur als Adresse übergeben
-- [ ] Der CRM-Mock läuft als eigener MCP-Server über HTTP, lädt seine Daten aus YAML und hat einen Rücksetz-Befehl
-- [ ] Die Schnittstelle des Kerns nimmt `IChatClient` und MCP-Clients von außen an
-- [ ] Die Einordnung liefert eine der sechs Kategorien und eine der drei Dringlichkeiten
-- [ ] Der Agent sieht nur lesende Tools und das Tool *Übergeben*
-- [ ] Das Protokoll enthält jeden Schritt mit Eingabe, Ergebnis, Tokens (Ein- und Ausgabe), Dauer und Status
-- [ ] Ein Test mit Fake-`IChatClient` (Skript aus Antworten und Tool-Aufrufen) und dem echten CRM-Mock im Testprozess läuft mit `dotnet test` ohne Grafikkarte
+- [x] Das Projekt startet mit einem Befehl über den Aspire AppHost, Ollama wird nur als Adresse übergeben
+- [x] Der CRM-Mock läuft als eigener MCP-Server über HTTP, lädt seine Daten aus YAML und hat einen Rücksetz-Befehl
+- [x] Die Schnittstelle des Kerns nimmt `IChatClient` und MCP-Clients von außen an
+- [x] Die Einordnung liefert eine der sechs Kategorien und eine der drei Dringlichkeiten
+- [x] Der Agent sieht nur lesende Tools und das Tool *Übergeben*
+- [x] Das Protokoll enthält jeden Schritt mit Eingabe, Ergebnis, Tokens (Ein- und Ausgabe), Dauer und Status
+- [x] Ein Test mit Fake-`IChatClient` (Skript aus Antworten und Tool-Aufrufen) und dem echten CRM-Mock im Testprozess läuft mit `dotnet test` ohne Grafikkarte

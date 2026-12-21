@@ -41,6 +41,10 @@ Die Abweichungen sind Ermessensfragen, keine Mechanik:
 
 Ein Workaround ist nicht nötig.
 
+## Entscheidung (Autor, 2026-12-21)
+
+Modell `qwen3.6:27b` mit Thinking an ist bestätigt. Grenzwerte: 12 Tool-Aufrufe, 60.000 Tokens, 4 Minuten. Die Kürzung bleibt bei 4.000 Zeichen. Übernommen in docs/SPEC.md.
+
 ## Empfehlung
 
 - **Modell bestätigen.** 0 ungültige Tool-Aufrufe in 20 Durchläufen, der größte Risikopunkt der Spezifikation ist damit entschärft.

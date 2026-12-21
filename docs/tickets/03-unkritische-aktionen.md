@@ -4,11 +4,11 @@
 
 **Blockiert durch:** 02: Tracer Bullet: Durchlauf endet als Übergabe
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Der Agent sieht im Ticketsystem nur die lesenden Tools
-- [ ] Unkritische Aktionsvorschläge werden ohne Freigabe ausgeführt, und der Zustand des Mocks zeigt das danach
-- [ ] Unkritische Aktionen werden auch ausgeführt, wenn der Durchlauf als Übergabe endet
-- [ ] Bei jeder Übergabe legt der Kern eine Notiz mit dem bisherigen Stand der Recherche am Ticket ab
-- [ ] Vorschläge, Ausführung und Ergebnis jeder Aktion stehen im Protokoll
-- [ ] Tests an der Kern-Schnittstelle decken die Sofortausführung und die Ausführung bei einer Übergabe ab
+- [x] Der Agent sieht im Ticketsystem nur die lesenden Tools
+- [x] Unkritische Aktionsvorschläge werden ohne Freigabe ausgeführt, und der Zustand des Mocks zeigt das danach
+- [x] Unkritische Aktionen werden auch ausgeführt, wenn der Durchlauf als Übergabe endet
+- [x] Bei jeder Übergabe legt der Kern eine Notiz mit dem bisherigen Stand der Recherche am Ticket ab
+- [x] Vorschläge, Ausführung und Ergebnis jeder Aktion stehen im Protokoll
+- [x] Tests an der Kern-Schnittstelle decken die Sofortausführung und die Ausführung bei einer Übergabe ab

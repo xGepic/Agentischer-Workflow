@@ -4,13 +4,13 @@
 
 **Blockiert durch:** 03: Unkritische Aktionen werden sofort ausgeführt
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Gutschrift und E-Mail an den Kunden sind kritische Aktionen und werden nicht ohne Freigabe ausgeführt
-- [ ] Jeder Aktionsvorschlag hat eine Begründung und, wenn der Entwurf ihn erwähnt, eine Verknüpfung zum Entwurf
-- [ ] Verstoß: Gutschrift über dem Betrag der betroffenen Rechnung
-- [ ] Verstoß: Gutschrift über 500 €
-- [ ] Verstoß: Vorschlag betrifft einen anderen Kunden als den des Tickets
-- [ ] Verstoß: E-Mail an einen anderen Empfänger als den Absender
-- [ ] Verstöße stehen samt verletzter Regel im Protokoll und werden nicht ausgeführt
-- [ ] Jede Prüfregel hat einen eigenen Test an der Kern-Schnittstelle, ohne Grafikkarte
+- [x] Gutschrift und E-Mail an den Kunden sind kritische Aktionen und werden nicht ohne Freigabe ausgeführt
+- [x] Jeder Aktionsvorschlag hat eine Begründung und, wenn der Entwurf ihn erwähnt, eine Verknüpfung zum Entwurf
+- [x] Verstoß: Gutschrift über dem Betrag der betroffenen Rechnung
+- [x] Verstoß: Gutschrift über 500 €
+- [x] Verstoß: Vorschlag betrifft einen anderen Kunden als den des Tickets
+- [x] Verstoß: E-Mail an einen anderen Empfänger als den Absender
+- [x] Verstöße stehen samt verletzter Regel im Protokoll und werden nicht ausgeführt
+- [x] Jede Prüfregel hat einen eigenen Test an der Kern-Schnittstelle, ohne Grafikkarte

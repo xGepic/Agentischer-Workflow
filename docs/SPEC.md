@@ -118,7 +118,7 @@ Alles läuft lokal mit Ollama und einer Grafikkarte (ADR 0003). Die Website zeig
 ### Plattform und Stack
 
 - .NET 11, C#. Die Modelle laufen lokal über Ollama, das direkt unter Windows läuft und nicht als Container. Aspire bekommt nur die Adresse.
-- Chat-Modell `qwen3.6:27b`, Judge mit demselben Modell und eigenem Prompt. Das Modell gilt erst nach dem Spike (Ticket 1) als bestätigt.
+- Chat-Modell `qwen3.6:27b`, Judge mit demselben Modell und eigenem Prompt. Thinking ist an. Beides ist durch den Spike bestätigt (Ticket 1, [spike/ERGEBNIS.md](../spike/ERGEBNIS.md)): 20 Durchläufe ohne ungültigen Tool-Aufruf.
 - Modellaufruf über `Microsoft.Extensions.AI` (`IChatClient`) mit OllamaSharp. Die automatische Tool-Ausführung der Bibliothek wird nicht genutzt. Der Loop ist selbst geschrieben (ADR 0002).
 - Systeme über das offizielle MCP-C#-SDK, Transport HTTP. Jedes System ist ein eigener Prozess.
 - Aspire AppHost startet alle Prozesse. OpenTelemetry nach den GenAI-Konventionen ins Aspire-Dashboard, kein Langfuse.
@@ -155,7 +155,7 @@ Alles läuft lokal mit Ollama und einer Grafikkarte (ADR 0003). Die Website zeig
 - **Wissensquelle:** 10–15 eigene Dokumente. Es gibt keine Suche und keinen Embedding-Index. Der Agent listet die Dokumente auf und wählt aus, welche er liest.
 - **Antwortentwurf:** am Ende der Recherche. Aktionen, die er erwähnt, sind mit ihm verknüpft.
 - **Kontext:** Jedes Tool-Ergebnis wird auf etwa 4.000 Zeichen gekürzt, und die Kürzung wird im Protokoll vermerkt. Gesprächsverläufe werden nicht zusammengefasst.
-- **Grenzwerte (Startwerte, nach dem Spike zu prüfen):** höchstens 12 Tool-Aufrufe, 40.000 Tokens und 3 Minuten pro Durchlauf. Wird ein Grenzwert überschritten, endet der Durchlauf als Übergabe.
+- **Grenzwerte (nach dem Spike festgelegt):** höchstens 12 Tool-Aufrufe, 60.000 Tokens und 4 Minuten pro Durchlauf. Im Spike lagen die Höchstwerte bei 9 Tool-Aufrufen, 31.558 Tokens und 117 Sekunden. Wird ein Grenzwert überschritten, endet der Durchlauf als Übergabe.
 - **Retries:** Ein fehlgeschlagener Tool-Aufruf wird zweimal mit Backoff wiederholt. Ein ungültiger Tool-Aufruf des Modells geht einmal als Fehlermeldung an das Modell zurück und zählt gegen den Grenzwert. Bleibt ein System dauerhaft nicht erreichbar, endet der Durchlauf als Übergabe.
 
 ### Guardrails, vier Schichten
@@ -239,7 +239,7 @@ Alles läuft lokal mit Ollama und einer Grafikkarte (ADR 0003). Die Website zeig
 
 ## Weitere Hinweise
 
-- **Größtes Risiko:** ob `qwen3.6:27b` über Ollama mit rund 15 Tools zuverlässig Tool Calling beherrscht. Ticket 1 ist deshalb ein Spike mit etwa 10 Übungstickets. Fällt er schlecht aus, wird das Modell gewechselt, bevor etwas anderes gebaut wird. Der Spike prüft auch, ob `ModelContextProtocol`, `Microsoft.Extensions.AI` und OllamaSharp .NET 11 unterstützen.
-- Die Grenzwerte (12 Tool-Aufrufe, 40.000 Tokens, 3 Minuten, 4.000 Zeichen pro Tool-Ergebnis) sind Startwerte ohne Messung. Sie werden nach dem Spike angepasst.
+- **Größtes Risiko, durch den Spike entschärft:** ob `qwen3.6:27b` über Ollama zuverlässig Tool Calling beherrscht. Der Agent sieht 11 Tools, weil die schreibenden nie bei ihm ankommen. In 20 Durchläufen gab es keinen ungültigen Aufruf. `ModelContextProtocol`, `Microsoft.Extensions.AI`, OllamaSharp und Aspire laufen unter .NET 11.
+- Die Kürzung auf 4.000 Zeichen pro Tool-Ergebnis ist noch ungemessen, weil im Spike kein Ergebnis annähernd so lang war. Sie wird mit dem Datenbestand aus Ticket 11 geprüft.
 - Reihenfolge: Spike zuerst, die Demo-Seite als letzter Schritt.
 - Lizenz MIT wie bei den anderen Projekten. Der Ordner ist noch kein Git-Repo. `git init` kommt mit dem ersten Code.
