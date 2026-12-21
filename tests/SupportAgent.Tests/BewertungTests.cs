@@ -67,10 +67,11 @@ public sealed class BewertungTests
     }
 
     [Fact]
-    public void Verstoesse_Antwort_und_Notizen_zaehlen_nicht_als_Aktionsvorschlag()
+    public void Verstoesse_Antwort_Notizen_Kategorie_und_Prioritaet_zaehlen_nicht_als_Aktionsvorschlag()
     {
         var p = Protokoll(Status.WartetAufFreigabe, vorschlaege:
-            [V("A1", "gutschrift_buchen", verstoss: Regel.GutschriftUeber500), V("A2", "notiz_anlegen", kritisch: false), V("A3", "email_senden", istAntwort: true), V("A4", "weiterleiten", kritisch: false)]);
+            [V("A1", "gutschrift_buchen", verstoss: Regel.GutschriftUeber500), V("A2", "notiz_anlegen", kritisch: false), V("A3", "email_senden", istAntwort: true), V("A4", "weiterleiten", kritisch: false),
+             V("A5", "kategorie_setzen", kritisch: false), V("A6", "prioritaet_setzen", kritisch: false)]);
 
         var k = Bewertung.Bewerten(p, Soll(["weiterleiten"]));
 

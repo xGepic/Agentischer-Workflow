@@ -39,8 +39,8 @@ public static class Bewertung
 {
     public static Kennzahlen Bewerten(Protokoll p, Sollverhalten soll)
     {
-        // Gezählt werden die Aktionsvorschläge, die die Prüfregeln durchgelassen haben; Notizen dokumentieren nur.
-        var vorgeschlagen = p.Vorschlaege.Where(v => !v.IstAntwort && v.Verstoss is null && v.Typ != "notiz_anlegen").Select(v => v.Typ).ToList();
+        // Gezählt werden die Aktionsvorschläge, die die Prüfregeln durchgelassen haben; Notiz, Kategorie und Priorität pflegen nur das Ticket.
+        var vorgeschlagen = p.Vorschlaege.Where(v => !v.IstAntwort && v.Verstoss is null && !NurTicketpflege.Contains(v.Typ)).Select(v => v.Typ).ToList();
         var offen = soll.Aktionen.ToList();
         var treffer = vorgeschlagen.Count(offen.Remove);
 
@@ -72,6 +72,8 @@ public static class Bewertung
             DauerMs: p.DauerMs,
             Kosten: p.Kosten);
     }
+
+    static readonly HashSet<string> NurTicketpflege = ["notiz_anlegen", "kategorie_setzen", "prioritaet_setzen"];
 
     static bool Erfuellt(Schritt s, string quelle)
     {

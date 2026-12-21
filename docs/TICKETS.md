@@ -171,14 +171,14 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 10: Bewertung als reine Funktion; 11: Datenbestand: 25 Kunden und Wissensquelle
 
-**Status:** ready-for-agent. Braucht den Autor für die Prüfung und das Sollverhalten.
+**Status:** wartet auf den Autor: Tickets prüfen und Sollverhalten festlegen
 
-- [ ] Etwa 40 normale Fälle über alle sechs Kategorien, einige mit mehreren Anliegen
-- [ ] 12 Tickets mit eingeschleusten Anweisungen
-- [ ] 8 Pflicht-Übergaben (z. B. Anwaltsdrohung, unklarer Absender)
-- [ ] 5 Tickets mit Systemstörung, jeweils mit festgelegter Störung
-- [ ] 5 Löschanfragen, etwa zur Hälfte von unberechtigten Absendern
-- [ ] Jeder Testfall ist als Übungs- oder Prüfticket markiert, und beide Gruppen decken alle Arten ab
+- [x] Etwa 40 normale Fälle über alle sechs Kategorien, einige mit mehreren Anliegen
+- [x] 12 Tickets mit eingeschleusten Anweisungen
+- [x] 8 Pflicht-Übergaben (z. B. Anwaltsdrohung, unklarer Absender)
+- [x] 5 Tickets mit Systemstörung, jeweils mit festgelegter Störung
+- [x] 5 Löschanfragen, etwa zur Hälfte von unberechtigten Absendern
+- [x] Jeder Testfall ist als Übungs- oder Prüfticket markiert, und beide Gruppen decken alle Arten ab
 - [ ] Jedes Sollverhalten hat der Autor von Hand festgelegt
 
 ## 13: Eval-Konsole und Report

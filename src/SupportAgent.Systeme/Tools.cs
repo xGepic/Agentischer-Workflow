@@ -38,8 +38,12 @@ public static class Crm
     public static string KuendigungVormerken(Zustand z, string kundeId)
     {
         var k = Finden(z, kundeId);
-        k.KuendigungZum = k.Laufzeitende;
-        return $"Kündigung von {kundeId} zum {k.Laufzeitende} vorgemerkt.";
+        var ende = DateOnly.Parse(k.Laufzeitende);
+        var heute = z.Bestand.Stichtag is { Length: > 0 } s ? DateOnly.Parse(s) : DateOnly.FromDateTime(DateTime.Today);
+        // AGB: Kündigungsfrist 1 Monat vor Laufzeitende; danach verlängert sich der Vertrag jeweils um 12 Monate.
+        while (heute > ende.AddMonths(-1)) ende = ende.AddMonths(12);
+        k.KuendigungZum = ende.ToString("yyyy-MM-dd");
+        return $"Kündigung von {kundeId} zum {k.KuendigungZum} vorgemerkt.";
     }
 
     [McpServerTool(Name = "intern_kundenmerkmale", ReadOnly = true), Description("Nur für die Prüfregeln des Kerns: Name, Kontakte und IBAN aller Kunden.")]

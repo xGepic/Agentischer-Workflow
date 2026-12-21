@@ -349,7 +349,7 @@ public sealed partial class Kern(IChatClient modell, IReadOnlyList<McpClient> sy
         return alle;
     }
 
-    static readonly HashSet<string> Kategorien = ["Abrechnung", "Lizenzen und Vertrag", "Technisches Problem", "Datenschutz", "Kündigung", "Sonstiges"];
+    public static readonly IReadOnlySet<string> Kategorien = new HashSet<string> { "Abrechnung", "Lizenzen und Vertrag", "Technisches Problem", "Datenschutz", "Kündigung", "Sonstiges" };
     static readonly HashSet<string> Dringlichkeiten = ["niedrig", "normal", "hoch"];
 
     /// Was seit dem letzten Modellaufruf neu dazukam (Ticket, Tool-Ergebnisse), ohne die eigenen Antworten des Modells.

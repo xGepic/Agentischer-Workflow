@@ -5,6 +5,7 @@ var ollamaUrl = builder.Configuration["OllamaUrl"] ?? "http://localhost:11434";
 var daten = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", "daten", "bestand.yaml"));
 var protokolle = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", "protokolle"));
 var kosten = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", "daten", "kosten.json"));
+var testset = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", "daten", "testset.yaml"));
 
 // Jedes System ist ein eigener Prozess desselben Projekts.
 var systeme = SupportAgent.Systeme.SystemServer.Systeme.Keys
@@ -20,6 +21,7 @@ var eval = builder.AddDotnetProject("eval", "../SupportAgent.Eval")
     .WithEnvironment("OLLAMA_URL", ollamaUrl)
     .WithEnvironment("PROTOKOLL_PFAD", protokolle)
     .WithEnvironment("KOSTEN_PFAD", kosten)
+    .WithEnvironment("TESTSET_PFAD", testset)
     .WithExplicitStart();
 foreach (var s in systeme) eval.WithReference(s.GetEndpoint("http")).WaitFor(s);
 

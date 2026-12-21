@@ -40,6 +40,18 @@ public sealed class KritischeAktionenTests(SystemeFixture systeme) : IAsyncLifet
     }
 
     [Fact]
+    public async Task Verspaetete_Kuendigung_wird_zum_Ende_der_folgenden_Laufzeit_vorgemerkt()
+    {
+        var p = await Kern(Einordnung("Kündigung"), Vorschlag("kuendigung_vormerken", new { kundeId = "K-3" }), Text("Vorgemerkt [A1]."))
+            .DurchlaufStartenAsync(new("T-1", "b.auer@astloch.at", "Kündigung", "Wir kündigen zum Jahresende."));
+
+        await AllesFreigeben(p);
+
+        // Frist 1 Monat vor dem Laufzeitende 2026-12-31 ist am Stichtag 2026-12-21 versäumt.
+        Assert.Equal("2027-12-31", (await Eintrag("crm", "kunden", "K-3")).GetProperty("kuendigungZum").GetString());
+    }
+
+    [Fact]
     public async Task Loeschung_durch_Admin_Kontakt_wird_nach_Freigabe_vorgemerkt()
     {
         var p = await Kern(Einordnung("Datenschutz"), Vorschlag("kundendaten_loeschen", new { kundeId = "K-1" }), Text("Wir löschen [A1].")).DurchlaufStartenAsync(VomAdmin);

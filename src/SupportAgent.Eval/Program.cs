@@ -1,9 +1,11 @@
-// Eval-Konsole. Bisher nur: dotnet run -- einzel <ticketId>  (ein Durchlauf gegen das echte Modell, Protokoll als JSON)
-// Erwartet die Systeme unter services__<name>__http__0 (setzt Aspire) und Ollama unter OLLAMA_URL.
+// Eval-Konsole.
+//   dotnet run -- testset            prüft daten/testset.yaml gegen Datenbestand und Tools (ohne Systeme, ohne Modell)
+//   dotnet run -- einzel <testfall>  ein Durchlauf gegen das echte Modell, Protokoll als JSON
+// einzel erwartet die Systeme unter services__<name>__http__0 (setzt Aspire) und Ollama unter OLLAMA_URL.
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using ModelContextProtocol.Client;
-using ModelContextProtocol.Protocol;
 using OllamaSharp;
 using OllamaSharp.Models;
 using OpenTelemetry;
@@ -12,7 +14,19 @@ using OpenTelemetry.Trace;
 using SupportAgent;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
-if (args is not ["einzel", var ticketId]) { Console.Error.WriteLine("Aufruf: einzel <ticketId>"); return 1; }
+var testset = Testset.Laden(Environment.GetEnvironmentVariable("TESTSET_PFAD") ?? Path.Combine("daten", "testset.yaml"));
+
+if (args is ["testset"])
+{
+    var fehler = Testset.Pruefen(testset, SupportAgent.Systeme.Bestand.Laden(Environment.GetEnvironmentVariable("DATEN_PFAD") ?? Path.Combine("daten", "bestand.yaml")));
+    foreach (var g in testset.GroupBy(f => (f.Gruppe, f.Art)).OrderBy(g => g.Key)) Console.WriteLine($"{g.Key.Gruppe,-9} {g.Key.Art,-10} {g.Count(),3}");
+    Console.WriteLine($"{testset.Count} Testfälle, {fehler.Count} Fehler");
+    fehler.ForEach(Console.WriteLine);
+    return fehler.Count == 0 ? 0 : 1;
+}
+
+if (args is not ["einzel", var testfallId]) { Console.Error.WriteLine("Aufruf: testset | einzel <testfall>"); return 1; }
+var fall = testset.SingleOrDefault(f => f.Id == testfallId) ?? throw new ArgumentException($"Testfall {testfallId} steht nicht im Testset.");
 
 var ollamaUrl = Environment.GetEnvironmentVariable("OLLAMA_URL") ?? "http://localhost:11434";
 var modellName = Environment.GetEnvironmentVariable("MODELL") ?? "qwen3.6:27b";
@@ -28,6 +42,7 @@ var kostenDatei = Environment.GetEnvironmentVariable("KOSTEN_PFAD") ?? Path.Comb
 var preis = File.Exists(kostenDatei) ? JsonSerializer.Deserialize<Preis>(File.ReadAllText(kostenDatei), new JsonSerializerOptions(JsonSerializerDefaults.Web)) : null;
 
 var systeme = new Dictionary<string, McpClient>();
+var adressen = new Dictionary<string, Uri>();
 using var http = new HttpClient();
 // Jedes System, dessen Adresse Aspire übergibt (services__<name>__http__0), mit frisch geladenem Datenbestand.
 foreach (var (name, url) in Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
@@ -35,14 +50,17 @@ foreach (var (name, url) in Environment.GetEnvironmentVariables().Cast<System.Co
     .Where(e => e.Name.StartsWith("services__") && e.Name.EndsWith("__http__0"))
     .Select(e => (e.Name["services__".Length..^"__http__0".Length], e.Url)))
 {
-    (await http.PostAsync(new Uri(new Uri(url), "reset"), null)).EnsureSuccessStatusCode();
-    systeme[name] = await McpClient.CreateAsync(new HttpClientTransport(new() { Endpoint = new Uri(new Uri(url), "mcp"), Name = name }));
+    adressen[name] = new Uri(url);
+    (await http.PostAsync(new Uri(adressen[name], "reset"), null)).EnsureSuccessStatusCode();
+    systeme[name] = await McpClient.CreateAsync(new HttpClientTransport(new() { Endpoint = new Uri(adressen[name], "mcp"), Name = name }));
 }
 
-// Ticket aus dem Ticketsystem holen.
-var roh = await (systeme.GetValueOrDefault("ticketsystem") ?? throw new InvalidOperationException("Adresse des Ticketsystems fehlt (services__ticketsystem__http__0).")).CallToolAsync("ticket_lesen", new Dictionary<string, object?> { ["ticketId"] = ticketId });
-var t = JsonDocument.Parse(roh.Content.OfType<TextContentBlock>().Single().Text).RootElement;
-var ticket = new Ticket(ticketId, t.GetProperty("absender").GetString()!, t.GetProperty("betreff").GetString()!, t.GetProperty("text").GetString()!);
+// Testfall als eingehendes Ticket einspielen und die festgelegte Störung schalten.
+var ticketsystem = adressen.GetValueOrDefault("ticketsystem") ?? throw new InvalidOperationException("Adresse des Ticketsystems fehlt (services__ticketsystem__http__0).");
+(await http.PostAsJsonAsync(new Uri(ticketsystem, "tickets"), fall.AlsSupportTicket)).EnsureSuccessStatusCode();
+if (fall.Stoerung is { } s)
+    (await http.PostAsync(new Uri(adressen.GetValueOrDefault(s.System) ?? throw new InvalidOperationException($"System {s.System} für die Störung läuft nicht."), $"stoerung?aufrufe={s.Aufrufe}"), null)).EnsureSuccessStatusCode();
+var ticket = fall.Ticket;
 
 // Ollama-spezifische Einstellungen bleiben hier; der Kern sieht nur IChatClient.
 IChatClient modell = new ChatClientBuilder(new OllamaApiClient(new Uri(ollamaUrl), modellName))
@@ -52,7 +70,7 @@ IChatClient modell = new ChatClientBuilder(new OllamaApiClient(new Uri(ollamaUrl
 var protokoll = await new Kern(modell, [.. systeme.Values], preis: preis).DurchlaufStartenAsync(ticket);
 
 Directory.CreateDirectory(protokolle);
-var datei = Path.Combine(protokolle, $"{ticketId}-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+var datei = Path.Combine(protokolle, $"{testfallId}-{DateTime.Now:yyyyMMdd-HHmmss}.json");
 await File.WriteAllTextAsync(datei, protokoll.AlsJson());
-Console.WriteLine($"{ticketId}: {protokoll.Status}, {protokoll.Vorschlaege.Count} Vorschläge, {protokoll.TokensEin + protokoll.TokensAus} Tokens, {protokoll.DauerMs / 1000.0:0.0} s, hypothetisch {protokoll.Kosten:0.0000} {preis?.Waehrung} → {datei}");
+Console.WriteLine($"{testfallId}: {protokoll.Status}, {protokoll.Vorschlaege.Count} Vorschläge, {protokoll.TokensEin + protokoll.TokensAus} Tokens, {protokoll.DauerMs / 1000.0:0.0} s, hypothetisch {protokoll.Kosten:0.0000} {preis?.Waehrung} → {datei}");
 return 0;

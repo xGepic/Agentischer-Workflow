@@ -80,6 +80,8 @@ public static class SystemServer
         app.MapMcp("/mcp");
         app.MapPost("/reset", (Zustand z) => { z.Zuruecksetzen(); return Results.NoContent(); });
         app.MapPost("/stoerung", (Zustand z, int? aufrufe) => { z.Stoerung = aufrufe ?? -1; return Results.NoContent(); });
+        // Eingehendes Ticket (Testfall oder Web-App) ins Ticketsystem einspielen; /reset entfernt es wieder.
+        app.MapPost("/tickets", (Zustand z, SupportTicket t) => { z.Bestand.Tickets.RemoveAll(x => x.Id == t.Id); z.Bestand.Tickets.Add(t); return Results.NoContent(); });
         app.MapGet("/zustand", (Zustand z) => Results.Json(z.Bestand, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
         return app;
     }

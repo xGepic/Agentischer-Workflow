@@ -7,6 +7,8 @@ namespace SupportAgent.Systeme;
 /// Jeder Prozess lädt die ganze Datei, nutzt aber nur den Teil seines Systems.
 public sealed class Bestand
 {
+    /// Das "Heute" des Datenbestands, damit Fristen unabhängig vom echten Datum gleich ausgehen.
+    public string Stichtag { get; set; } = "";
     public List<Kunde> Kunden { get; set; } = [];
     public List<Rechnung> Rechnungen { get; set; } = [];
     public List<Zahlung> Zahlungen { get; set; } = [];

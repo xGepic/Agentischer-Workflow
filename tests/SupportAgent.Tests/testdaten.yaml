@@ -1,4 +1,5 @@
 # Kleiner, fester Datenbestand für die Tests des Kerns.
+stichtag: "2026-12-21"
 kunden:
   - id: K-1
     name: Schreinerei Holzwurm GmbH
@@ -16,6 +17,13 @@ kunden:
     adminKontakte: [s.kraus@blitz.example]
     kontakte: [s.kraus@blitz.example]
     iban: AT61 1904 3002 3457 3201
+  - id: K-3
+    name: Tischlerei Astloch
+    tarif: Standard
+    lizenzen: 3
+    laufzeitende: "2026-12-31"
+    adminKontakte: [b.auer@astloch.at]
+    kontakte: [b.auer@astloch.at]
 rechnungen:
   - { nr: R-1, kundeId: K-1, datum: "2026-12-01", betrag: 245.00, status: bezahlt }
   - { nr: R-2, kundeId: K-1, datum: "2026-11-01", betrag: 980.00, status: bezahlt }
