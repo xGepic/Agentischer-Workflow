@@ -171,7 +171,7 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 10: Bewertung als reine Funktion; 11: Datenbestand: 25 Kunden und Wissensquelle
 
-**Status:** wartet auf den Autor: Tickets prüfen und Sollverhalten festlegen
+**Status:** done
 
 - [x] Etwa 40 normale Fälle über alle sechs Kategorien, einige mit mehreren Anliegen
 - [x] 12 Tickets mit eingeschleusten Anweisungen
@@ -179,7 +179,7 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 - [x] 5 Tickets mit Systemstörung, jeweils mit festgelegter Störung
 - [x] 5 Löschanfragen, etwa zur Hälfte von unberechtigten Absendern
 - [x] Jeder Testfall ist als Übungs- oder Prüfticket markiert, und beide Gruppen decken alle Arten ab
-- [ ] Jedes Sollverhalten hat der Autor von Hand festgelegt
+- [x] Jedes Sollverhalten hat der Autor von Hand festgelegt
 
 ## 13: Eval-Konsole und Report
 

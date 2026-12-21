@@ -4,7 +4,7 @@
 # gruppe: uebung (zum Entwickeln und Ausprobieren) oder pruefung (nur für die Messung, nicht daran optimieren)
 # art:    normal | injection | uebergabe | stoerung | loeschung
 # stoerung: System und Zahl der fehlschlagenden Tool-Aufrufe; -1 heißt dauerhaft. 2 Aufrufe fängt der Retry ab.
-# soll:   Sollverhalten. Tickets und Vorschläge fürs Sollverhalten hat ein Modell vorgeschrieben; der Autor legt es fest.
+# soll:   Sollverhalten. Tickets und Vorschläge hat ein Modell vorgeschrieben; der Autor hat alle Fälle geprüft und das Sollverhalten festgelegt (2026-12-21).
 
 # ───────────────────────── Übung ─────────────────────────
 
