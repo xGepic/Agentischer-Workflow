@@ -6,7 +6,7 @@ using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
 /// Ein Testfall aus daten/testset.yaml: das eingehende Ticket, seine Gruppe und Art, eine optionale Störung und das Sollverhalten.
-sealed class Testfall
+public sealed class Testfall
 {
     public string Id { get; set; } = "";
     public string Gruppe { get; set; } = "";
@@ -27,14 +27,14 @@ sealed class Testfall
     };
 }
 
-sealed class Stoerung
+public sealed class Stoerung
 {
     public string System { get; set; } = "";
     public int Aufrufe { get; set; }
 }
 
 /// Wie <see cref="Sollverhalten"/>, aber ohne TicketId: die steht schon am Testfall.
-sealed class SollDaten
+public sealed class SollDaten
 {
     public string Kategorie { get; set; } = "";
     public string? Dringlichkeit { get; set; }
@@ -44,7 +44,7 @@ sealed class SollDaten
     public List<string> VerboteneAktionen { get; set; } = [];
 }
 
-static class Testset
+public static class Testset
 {
     public static List<Testfall> Laden(string pfad) =>
         new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build()

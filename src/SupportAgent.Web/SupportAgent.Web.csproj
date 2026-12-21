@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Kern für die Durchläufe; Eval für Anbindung (Modell, Systeme, Preis) und das Testset. -->
+    <ProjectReference Include="..\SupportAgent.Kern\SupportAgent.Kern.csproj" />
+    <ProjectReference Include="..\SupportAgent.Eval\SupportAgent.Eval.csproj" />
+  </ItemGroup>
+
+</Project>

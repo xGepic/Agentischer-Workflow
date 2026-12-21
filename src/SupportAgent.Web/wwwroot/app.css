@@ -1,0 +1,45 @@
+/* Schlicht bis Ticket 17 (DESIGN.md über /impeccable). */
+:root { --rand: #d1d1d1; --grau: #616161; --akzent: #0f6cbd; --warnung: #fff4ce; --fehler: #fde7e9; --ok: #dff6dd; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; color: #242424; background: #fafafa; }
+.kopf { display: flex; gap: 24px; align-items: center; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--rand); }
+.kopf a { color: inherit; text-decoration: none; }
+.marke { font-weight: 600; }
+main { padding: 16px 24px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+.leiste { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.einspielen { display: flex; gap: 8px; }
+button, select, textarea { font: inherit; }
+button { background: var(--akzent); color: #fff; border: 0; border-radius: 4px; padding: 6px 14px; cursor: pointer; }
+.filter { display: flex; gap: 4px; margin-bottom: 12px; }
+.filter a { padding: 4px 10px; border-radius: 4px; color: inherit; text-decoration: none; }
+.filter a.aktiv { background: #ebf3fc; color: var(--akzent); font-weight: 600; }
+.liste { width: 100%; border-collapse: collapse; background: #fff; }
+.liste th, .liste td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+.status, .hinweis { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #f0f0f0; font-size: 12px; }
+.status.WartetAufFreigabe { background: #ebf3fc; color: var(--akzent); }
+.status.Ausgefuehrt, .hinweis.ok { background: var(--ok); }
+.status.Uebergeben, .hinweis.warnung { background: var(--warnung); }
+.hinweis.fehler { background: var(--fehler); }
+.banner { padding: 8px 12px; border-radius: 4px; background: #f0f0f0; margin-bottom: 8px; }
+.banner.warnung { background: var(--warnung); }
+.banner.fehler { background: var(--fehler); }
+.spalten { display: grid; grid-template-columns: 1fr 1.3fr 1.2fr; gap: 16px; align-items: start; }
+.spalten section { background: #fff; border: 1px solid var(--rand); border-radius: 6px; padding: 12px; }
+.fakten, .parameter { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 8px; }
+.fakten dt, .parameter dt { color: var(--grau); }
+.fakten dd, .parameter dd { margin: 0; overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; font: inherit; margin: 0; }
+.tickettext { background: #f5f5f5; padding: 8px; border-radius: 4px; }
+.zahlen { color: var(--grau); font-size: 12px; }
+textarea { width: 100%; }
+.entwurf-vorschau { white-space: pre-wrap; background: #f5f5f5; padding: 8px; border-radius: 4px; }
+mark { background: var(--fehler); }
+.vorschlag { border-top: 1px solid #eee; padding: 8px 0; }
+.vorschlag header { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.vorschlag.verworfen { opacity: .8; }
+.begruendung { color: var(--grau); margin: 4px 0; }
+.entscheidung { border: 0; padding: 0; margin: 4px 0; display: flex; gap: 16px; }
+.entscheidung legend { position: absolute; left: -9999px; }
+.trace { margin-left: auto; }

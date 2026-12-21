@@ -25,4 +25,14 @@ var eval = builder.AddDotnetProject("eval", "../SupportAgent.Eval")
     .WithExplicitStart();
 foreach (var s in systeme) eval.WithReference(s.GetEndpoint("http")).WaitFor(s);
 
+// Die Web-App: Ticketliste und Freigabe-Seite; Durchläufe laufen in ihrem Hintergrunddienst.
+var web = builder.AddDotnetProject("web", "../SupportAgent.Web")
+    .WithEnvironment("OLLAMA_URL", ollamaUrl)
+    .WithEnvironment("PROTOKOLL_PFAD", Path.Combine(protokolle, "web"))
+    .WithEnvironment("KOSTEN_PFAD", kosten)
+    .WithEnvironment("TESTSET_PFAD", testset)
+    .WithEnvironment("DASHBOARD_URL", builder.Configuration["ASPNETCORE_URLS"]?.Split(';')[0] ?? "")
+    .WithHttpEndpoint();
+foreach (var s in systeme) web.WithReference(s.GetEndpoint("http")).WaitFor(s);
+
 builder.Build().Run();

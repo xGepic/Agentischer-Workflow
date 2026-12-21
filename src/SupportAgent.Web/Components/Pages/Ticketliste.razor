@@ -1,0 +1,71 @@
+@page "/"
+@page "/tickets"
+@inject Ablage Ablage
+
+<PageTitle>Tickets</PageTitle>
+
+@if (protokolle.Any(p => p.Status == SupportAgent.Status.Laeuft))
+{
+    <HeadContent><meta http-equiv="refresh" content="3" /></HeadContent>
+}
+
+<div class="leiste">
+    <h1>Tickets</h1>
+    <form method="post" action="/einspielen" class="einspielen">
+        <AntiforgeryToken />
+        <select name="testfall" aria-label="Übungsticket">
+            @foreach (var f in uebung)
+            {
+                <option value="@f.Id">@f.Id · @f.Betreff</option>
+            }
+        </select>
+        <button type="submit">Übungsticket einspielen</button>
+    </form>
+</div>
+
+<nav class="filter" aria-label="Status">
+    <a href="/tickets" class="@(Filter is null ? "aktiv" : "")">alle (@alle.Count)</a>
+    @foreach (var s in Enum.GetValues<SupportAgent.Status>())
+    {
+        <a href="/tickets?status=@s" class="@(Filter == s ? "aktiv" : "")">@Anzeige.Text(s) (@alle.Count(p => p.Status == s))</a>
+    }
+</nav>
+
+<table class="liste">
+    <thead>
+        <tr><th>Ticket</th><th>Betreff</th><th>Absender</th><th>Status</th><th>Kategorie</th><th>Dringlichkeit</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var p in protokolle)
+        {
+            <tr>
+                <td><a href="/tickets/@p.Ticket.Id">@p.Ticket.Id</a></td>
+                <td>@p.Ticket.Betreff</td>
+                <td>@p.Ticket.Absender</td>
+                <td><span class="status @p.Status">@Anzeige.Text(p.Status)</span></td>
+                <td>@p.Einordnung?.Kategorie</td>
+                <td>@p.Einordnung?.Dringlichkeit</td>
+                <td>
+                    @if (p.Verdaechtig) { <span class="hinweis warnung">Verdacht</span> }
+                    @if (p.Vorschlaege.Any(v => v.Verstoss is not null)) { <span class="hinweis fehler">Verstoß</span> }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [SupplyParameterFromQuery(Name = "status")] public string? StatusParameter { get; set; }
+
+    SupportAgent.Status? Filter => Enum.TryParse<SupportAgent.Status>(StatusParameter, true, out var s) ? s : null;
+    List<Protokoll> alle = [];
+    List<Protokoll> protokolle = [];
+    List<Testfall> uebung = [];
+
+    protected override void OnInitialized()
+    {
+        alle = Ablage.Alle();
+        protokolle = Filter is { } f ? [.. alle.Where(p => p.Status == f)] : alle;
+        uebung = [.. Anbindung.Testset().Where(f => f.Gruppe == "uebung")];
+    }
+}

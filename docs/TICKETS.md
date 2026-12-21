@@ -215,13 +215,13 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 05: Freigabe anwenden
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Die Web-App startet mit dem einen Aspire-Befehl zusammen mit allen Mocks
-- [ ] Durchläufe laufen im Hintergrund, die Oberfläche blockiert nicht
-- [ ] Die Ticketliste zeigt Status, Kategorie und Dringlichkeit, gelesen aus den Protokollen
-- [ ] Der Statusfilter ist über die URL ansteuerbar (für die Kacheln der Startseite)
-- [ ] Keine Komponentenbibliothek, keine Erklärtexte auf der Seite
+- [x] Die Web-App startet mit dem einen Aspire-Befehl zusammen mit allen Mocks
+- [x] Durchläufe laufen im Hintergrund, die Oberfläche blockiert nicht
+- [x] Die Ticketliste zeigt Status, Kategorie und Dringlichkeit, gelesen aus den Protokollen
+- [x] Der Statusfilter ist über die URL ansteuerbar (für die Kacheln der Startseite)
+- [x] Keine Komponentenbibliothek, keine Erklärtexte auf der Seite
 
 ## 16: Web-App: Freigabe-Seite
 
@@ -229,17 +229,17 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 06: Übrige Systeme und kritische Aktionen; 08: Eingangsschutz; 09: Telemetrie und hypothetische Kosten; 15: Web-App: Ticketliste mit Hintergrunddienst
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Ticket, Entwurf und Vorschläge mit Begründung sind ohne Seitenwechsel sichtbar
-- [ ] Jeder Vorschlag zeigt, ob der Entwurf ihn erwähnt
-- [ ] Wird ein erwähnter Vorschlag abgelehnt, ist die betroffene Stelle im Entwurf markiert, und das Absenden geht erst nach Bearbeitung
-- [ ] Werden alle Vorschläge abgelehnt, landet das Ticket als Übergabe
-- [ ] Verdächtige Tickets sind deutlich markiert
-- [ ] Verworfene Vorschläge stehen samt verletzter Regel auf der Seite
-- [ ] Ein Klick führt zum Trace des Durchlaufs im Aspire-Dashboard
-- [ ] Nach dem Absenden ist das Ergebnis jeder ausgeführten Aktion sichtbar
-- [ ] Bedienung über Formulare im statischen SSR
+- [x] Ticket, Entwurf und Vorschläge mit Begründung sind ohne Seitenwechsel sichtbar
+- [x] Jeder Vorschlag zeigt, ob der Entwurf ihn erwähnt
+- [x] Wird ein erwähnter Vorschlag abgelehnt, ist die betroffene Stelle im Entwurf markiert, und das Absenden geht erst nach Bearbeitung
+- [x] Werden alle Vorschläge abgelehnt, landet das Ticket als Übergabe
+- [x] Verdächtige Tickets sind deutlich markiert
+- [x] Verworfene Vorschläge stehen samt verletzter Regel auf der Seite
+- [x] Ein Klick führt zum Trace des Durchlaufs im Aspire-Dashboard
+- [x] Nach dem Absenden ist das Ergebnis jeder ausgeführten Aktion sichtbar
+- [x] Bedienung über Formulare im statischen SSR
 
 ## 17: Startseite und DESIGN.md über /impeccable
 

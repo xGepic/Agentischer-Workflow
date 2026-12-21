@@ -4,6 +4,7 @@
     <Project Path="src/SupportAgent.Eval/SupportAgent.Eval.csproj" />
     <Project Path="src/SupportAgent.Kern/SupportAgent.Kern.csproj" />
     <Project Path="src/SupportAgent.Systeme/SupportAgent.Systeme.csproj" />
+    <Project Path="src/SupportAgent.Web/SupportAgent.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SupportAgent.Tests/SupportAgent.Tests.csproj" />

@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\SupportAgent.Systeme\SupportAgent.Systeme.csproj" IsAspireProjectResource="false" />
     <ProjectReference Include="..\SupportAgent.Eval\SupportAgent.Eval.csproj" IsAspireProjectResource="false" />
+    <ProjectReference Include="..\SupportAgent.Web\SupportAgent.Web.csproj" IsAspireProjectResource="false" />
   </ItemGroup>
 
 </Project>

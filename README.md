@@ -9,7 +9,7 @@ Viele Firmen trauen Agenten mit Schreibrechten nicht, und das aus guten Gründen
 - Fällt er auf eingeschleuste Anweisungen herein?
 - Was kostet ein Durchlauf, und wie lange dauert er?
 
-> **Stand:** in Arbeit. Kern, Mock-Systeme, Datenbestand und Bewertung stehen. Testset, Messläufe und Web-App folgen. Den Fortschritt zeigen die [Tickets](docs/TICKETS.md).
+> **Stand:** in Arbeit. Kern, Mock-Systeme, Datenbestand, Testset, Bewertung, Ticketliste und Freigabe-Seite stehen. Messläufe, Startseite und Demo folgen. Den Fortschritt zeigen die [Tickets](docs/TICKETS.md).
 
 ## Wie es funktioniert
 
@@ -52,7 +52,9 @@ ollama pull qwen3.6:27b
 dotnet run --project src/SupportAgent.AppHost
 ```
 
-Aspire startet die sechs Mock-Systeme und zeigt in der Konsole den Link zum Dashboard. Dort startet die Ressource `eval` einen Durchlauf für das Ticket U01. Das Protokoll landet in `protokolle/`, der Trace im Dashboard.
+Aspire startet die sechs Mock-Systeme und die Web-App. Das Dashboard läuft unter https://localhost:17180 und zeigt den Link zur Web-App. In der Ticketliste spielt „Übungsticket einspielen“ ein Ticket ein; der Durchlauf läuft im Hintergrund und endet auf der Freigabe-Seite. Die Protokolle der Web-App landen in `protokolle/web/`.
+
+Einzelne Testfälle ohne Web-App: Die Ressource `eval` im Dashboard startet einen Durchlauf für U01, oder `dotnet run --project src/SupportAgent.Eval -- einzel <id>` bei laufenden Systemen. `-- testset` prüft das Testset.
 
 Tests, ohne Grafikkarte:
 
@@ -67,6 +69,7 @@ dotnet test SupportAgent.slnx
 | [src/SupportAgent.Kern](src/SupportAgent.Kern) | Durchlauf, Prüfregeln, Freigabe, Eingangsschutz, Bewertung |
 | [src/SupportAgent.Systeme](src/SupportAgent.Systeme) | Die sechs Mock-Systeme als MCP-Server, mit Rücksetzen und Störungsschalter |
 | [src/SupportAgent.Eval](src/SupportAgent.Eval) | Konsole für Durchläufe gegen das echte Modell |
+| [src/SupportAgent.Web](src/SupportAgent.Web) | Web-App: Ticketliste und Freigabe-Seite, Durchläufe im Hintergrund |
 | [src/SupportAgent.AppHost](src/SupportAgent.AppHost) | Aspire: startet alles und zeigt Traces |
 | [tests](tests) | Automatische Tests mit gescriptetem Modell und echten Mock-Systemen |
 | [daten](daten) | Datenbestand (25 Kunden, Wissensquelle) und Listenpreis für die Kosten |
