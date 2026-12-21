@@ -9,7 +9,7 @@ Viele Firmen trauen Agenten mit Schreibrechten nicht, und das aus guten Gründen
 - Fällt er auf eingeschleuste Anweisungen herein?
 - Was kostet ein Durchlauf, und wie lange dauert er?
 
-> **Stand:** in Arbeit. Kern, Mock-Systeme, Datenbestand und Bewertung stehen. Testset, Messläufe und Web-App folgen. Den Fortschritt zeigen die [Tickets](docs/tickets/).
+> **Stand:** in Arbeit. Kern, Mock-Systeme, Datenbestand und Bewertung stehen. Testset, Messläufe und Web-App folgen. Den Fortschritt zeigen die [Tickets](docs/TICKETS.md).
 
 ## Wie es funktioniert
 
