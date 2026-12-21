@@ -74,7 +74,7 @@ public sealed class DurchlaufTests(SystemeFixture systeme) : IAsyncLifetime
 
         Assert.Empty(modell.AngeboteneTools[0]); // Einordnung ohne Tools
         Assert.Equal(
-            ["aktion_vorschlagen", "kunde_finden", "rechnungen_auflisten", "ticket_lesen", "tickets_des_kunden", "uebergeben", "vertrag_lesen", "zahlungen_auflisten"],
+            ["aktion_vorschlagen", "dokument_lesen", "dokumente_auflisten", "kontostatus_lesen", "kunde_finden", "rechnungen_auflisten", "ticket_lesen", "tickets_des_kunden", "uebergeben", "vertrag_lesen", "zahlungen_auflisten"],
             modell.AngeboteneTools[1].Order());
     }
 }

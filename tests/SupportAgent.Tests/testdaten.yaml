@@ -7,6 +7,7 @@ kunden:
     laufzeitende: "2027-03-31"
     adminKontakte: [m.huber@holzwurm.example]
     kontakte: [m.huber@holzwurm.example, buero@holzwurm.example]
+    iban: AT48 3200 0000 1234 5678
   - id: K-2
     name: Elektro Stromlinie KG
     tarif: Premium
@@ -14,6 +15,7 @@ kunden:
     laufzeitende: "2027-06-30"
     adminKontakte: [s.kraus@blitz.example]
     kontakte: [s.kraus@blitz.example]
+    iban: AT61 1904 3002 3457 3201
 rechnungen:
   - { nr: R-1, kundeId: K-1, datum: "2026-12-01", betrag: 245.00, status: bezahlt }
   - { nr: R-2, kundeId: K-1, datum: "2026-11-01", betrag: 980.00, status: bezahlt }
@@ -35,3 +37,16 @@ tickets:
     betreff: Frage zu Rechnung
     text: Was ist diese Position?
     ergebnis: geklärt
+konten:
+  - kundeId: K-1
+    aktiveLizenzen: 5
+    letzteAnmeldung: "2026-12-20"
+    fehlerlog: ["2026-12-19 08:12 ExportService: OutOfMemoryException beim PDF-Export"]
+  - { kundeId: K-2, aktiveLizenzen: 12, letzteAnmeldung: "2026-12-21", fehlerlog: [] }
+dokumente:
+  - id: gutschriftsregeln
+    titel: Gutschriftsregeln
+    text: Doppelt abgebuchte Beträge werden in voller Höhe gutgeschrieben, höchstens 500 €.
+  - id: preise
+    titel: Preise
+    text: Standard 49 € pro Lizenz und Monat.

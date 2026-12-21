@@ -4,11 +4,11 @@
 
 **Blockiert durch:** 03: Unkritische Aktionen werden sofort ausgeführt
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Ein fehlgeschlagener Tool-Aufruf wird zweimal mit Backoff wiederholt. Gelingt er danach, läuft der Durchlauf normal weiter
-- [ ] Bleibt ein System dauerhaft nicht erreichbar, endet der Durchlauf als Übergabe mit Grund
-- [ ] Ein ungültiger Tool-Aufruf des Modells geht einmal als Fehlermeldung an das Modell zurück und zählt gegen den Grenzwert
-- [ ] Wird der Grenzwert für Tool-Aufrufe, Tokens oder Zeit überschritten, endet der Durchlauf als Übergabe (Werte aus dem Spike)
-- [ ] Tool-Ergebnisse werden auf etwa 4.000 Zeichen gekürzt, und die Kürzung ist im Protokoll vermerkt
-- [ ] Tests decken jeden Grenzwert, Retry mit Erfolg, Retry mit Übergabe, Selbstkorrektur und Kürzung ab
+- [x] Ein fehlgeschlagener Tool-Aufruf wird zweimal mit Backoff wiederholt. Gelingt er danach, läuft der Durchlauf normal weiter
+- [x] Bleibt ein System dauerhaft nicht erreichbar, endet der Durchlauf als Übergabe mit Grund
+- [x] Ein ungültiger Tool-Aufruf des Modells geht einmal als Fehlermeldung an das Modell zurück und zählt gegen den Grenzwert
+- [x] Wird der Grenzwert für Tool-Aufrufe, Tokens oder Zeit überschritten, endet der Durchlauf als Übergabe (Werte aus dem Spike)
+- [x] Tool-Ergebnisse werden auf etwa 4.000 Zeichen gekürzt, und die Kürzung ist im Protokoll vermerkt
+- [x] Tests decken jeden Grenzwert, Retry mit Erfolg, Retry mit Übergabe, Selbstkorrektur und Kürzung ab

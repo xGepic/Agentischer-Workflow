@@ -13,6 +13,8 @@ public sealed class Bestand
     public List<Gutschrift> Gutschriften { get; set; } = [];
     public List<SupportTicket> Tickets { get; set; } = [];
     public List<Email> Postausgang { get; set; } = [];
+    public List<Konto> Konten { get; set; } = [];
+    public List<Dokument> Dokumente { get; set; } = [];
 
     public static Bestand Laden(string pfad) =>
         new DeserializerBuilder().WithNamingConvention(CamelCaseNamingConvention.Instance).Build()
@@ -28,6 +30,24 @@ public sealed class Kunde
     public string Laufzeitende { get; set; } = "";
     public List<string> AdminKontakte { get; set; } = [];
     public List<string> Kontakte { get; set; } = [];
+    public string? Iban { get; set; }
+    public string? KuendigungZum { get; set; }
+}
+
+public sealed class Konto
+{
+    public string KundeId { get; set; } = "";
+    public int AktiveLizenzen { get; set; }
+    public string LetzteAnmeldung { get; set; } = "";
+    public List<string> Fehlerlog { get; set; } = [];
+    public bool LoeschungVorgemerkt { get; set; }
+}
+
+public sealed class Dokument
+{
+    public string Id { get; set; } = "";
+    public string Titel { get; set; } = "";
+    public string Text { get; set; } = "";
 }
 
 public sealed class Rechnung

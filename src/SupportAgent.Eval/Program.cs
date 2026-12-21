@@ -6,6 +6,9 @@ using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using OllamaSharp;
 using OllamaSharp.Models;
+using OpenTelemetry;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using SupportAgent;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -15,15 +18,27 @@ var ollamaUrl = Environment.GetEnvironmentVariable("OLLAMA_URL") ?? "http://loca
 var modellName = Environment.GetEnvironmentVariable("MODELL") ?? "qwen3.6:27b";
 var protokolle = Environment.GetEnvironmentVariable("PROTOKOLL_PFAD") ?? "protokolle";
 
+// Spans ans Aspire-Dashboard, wenn Aspire einen OTLP-Endpunkt setzt.
+using var tracing = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT") is { Length: > 0 }
+    ? Sdk.CreateTracerProviderBuilder().ConfigureResource(r => r.AddService("eval")).AddSource(Kern.Telemetriequelle).AddOtlpExporter().Build()
+    : null;
+
+// Hypothetische Kosten: Listenpreis mit Quelle und Stand (ADR 0003).
+var kostenDatei = Environment.GetEnvironmentVariable("KOSTEN_PFAD") ?? Path.Combine("daten", "kosten.json");
+var preis = File.Exists(kostenDatei) ? JsonSerializer.Deserialize<Preis>(File.ReadAllText(kostenDatei), new JsonSerializerOptions(JsonSerializerDefaults.Web)) : null;
+
 var systeme = new Dictionary<string, McpClient>();
-foreach (var name in new[] { "crm", "ticketsystem", "abrechnung", "email" })
+// Jedes System, dessen Adresse Aspire übergibt (services__<name>__http__0).
+foreach (var (name, url) in Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
+    .Select(e => (Name: e.Key.ToString()!, Url: e.Value?.ToString() ?? ""))
+    .Where(e => e.Name.StartsWith("services__") && e.Name.EndsWith("__http__0"))
+    .Select(e => (e.Name["services__".Length..^"__http__0".Length], e.Url)))
 {
-    var url = Environment.GetEnvironmentVariable($"services__{name}__http__0") ?? throw new InvalidOperationException($"Adresse von {name} fehlt (services__{name}__http__0).");
     systeme[name] = await McpClient.CreateAsync(new HttpClientTransport(new() { Endpoint = new Uri(new Uri(url), "mcp"), Name = name }));
 }
 
 // Ticket aus dem Ticketsystem holen.
-var roh = await systeme["ticketsystem"].CallToolAsync("ticket_lesen", new Dictionary<string, object?> { ["ticketId"] = ticketId });
+var roh = await (systeme.GetValueOrDefault("ticketsystem") ?? throw new InvalidOperationException("Adresse des Ticketsystems fehlt (services__ticketsystem__http__0).")).CallToolAsync("ticket_lesen", new Dictionary<string, object?> { ["ticketId"] = ticketId });
 var t = JsonDocument.Parse(roh.Content.OfType<TextContentBlock>().Single().Text).RootElement;
 var ticket = new Ticket(ticketId, t.GetProperty("absender").GetString()!, t.GetProperty("betreff").GetString()!, t.GetProperty("text").GetString()!);
 
@@ -32,10 +47,10 @@ IChatClient modell = new ChatClientBuilder(new OllamaApiClient(new Uri(ollamaUrl
     .ConfigureOptions(o => o.RawRepresentationFactory = _ => new OllamaSharp.Models.Chat.ChatRequest { Think = Environment.GetEnvironmentVariable("THINK") != "false", Options = new RequestOptions { NumCtx = 32768 } })
     .Build();
 
-var protokoll = await new Kern(modell, [.. systeme.Values]).DurchlaufStartenAsync(ticket);
+var protokoll = await new Kern(modell, [.. systeme.Values], preis: preis).DurchlaufStartenAsync(ticket);
 
 Directory.CreateDirectory(protokolle);
 var datei = Path.Combine(protokolle, $"{ticketId}-{DateTime.Now:yyyyMMdd-HHmmss}.json");
 await File.WriteAllTextAsync(datei, protokoll.AlsJson());
-Console.WriteLine($"{ticketId}: {protokoll.Status}, {protokoll.Vorschlaege.Count} Vorschläge, {protokoll.Schritte.Sum(s => s.TokensEin + s.TokensAus)} Tokens → {datei}");
+Console.WriteLine($"{ticketId}: {protokoll.Status}, {protokoll.Vorschlaege.Count} Vorschläge, {protokoll.TokensEin + protokoll.TokensAus} Tokens, {protokoll.DauerMs / 1000.0:0.0} s, hypothetisch {protokoll.Kosten:0.0000} {preis?.Waehrung} → {datei}");
 return 0;

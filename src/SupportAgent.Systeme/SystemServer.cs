@@ -1,4 +1,7 @@
 using System.Text.Json;
+using OpenTelemetry;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 namespace SupportAgent.Systeme;
 
@@ -6,7 +9,20 @@ namespace SupportAgent.Systeme;
 public sealed class Zustand(string datenPfad)
 {
     public Bestand Bestand { get; private set; } = Bestand.Laden(datenPfad);
-    public void Zuruecksetzen() => Bestand = Bestand.Laden(datenPfad);
+    /// Störungsschalter: so viele Tool-Aufrufe schlagen noch mit 503 fehl; -1 heißt dauerhaft.
+    int stoerung;
+    public int Stoerung { get { lock (this) return stoerung; } set { lock (this) stoerung = value; } }
+    public void Zuruecksetzen() { Bestand = Bestand.Laden(datenPfad); Stoerung = 0; }
+
+    public bool StoerungGreift()
+    {
+        lock (this)
+        {
+            if (stoerung == 0) return false;
+            if (stoerung > 0) stoerung--;
+            return true;
+        }
+    }
 }
 
 public static class SystemServer
@@ -17,20 +33,53 @@ public static class SystemServer
         ["ticketsystem"] = typeof(Ticketsystem),
         ["abrechnung"] = typeof(Abrechnung),
         ["email"] = typeof(EmailAusgang),
+        ["produktadmin"] = typeof(ProduktAdmin),
+        ["wissensquelle"] = typeof(Wissensquelle),
     };
 
-    /// Baut den MCP-Server eines Systems: MCP unter /mcp, dazu /reset und /zustand für Tests und Eval (nicht für den Agenten).
+    /// Baut den MCP-Server eines Systems: MCP unter /mcp, dazu /reset, /stoerung und /zustand für Tests und Eval (nicht für den Agenten).
     public static WebApplication Bauen(string system, string datenPfad, string[]? args = null)
     {
         if (!Systeme.TryGetValue(system, out var tools)) throw new ArgumentException($"Unbekanntes System '{system}'. Bekannt: {string.Join(", ", Systeme.Keys)}");
         var builder = WebApplication.CreateBuilder(args ?? []);
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
         builder.Services.AddSingleton(new Zustand(datenPfad));
+        // Spans gehen nur raus, wenn Aspire einen OTLP-Endpunkt setzt; in Tests bleibt es still.
+        if (builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"] is { Length: > 0 })
+            builder.Services.AddOpenTelemetry()
+                .ConfigureResource(r => r.AddService(system))
+                .WithTracing(t => t.AddAspNetCoreInstrumentation().AddSource("Experimental.ModelContextProtocol", "ModelContextProtocol"))
+                .UseOtlpExporter();
         builder.Services.AddMcpServer(o => o.ServerInfo = new() { Name = system, Version = "1.0" })
             .WithHttpTransport(o => o.Stateless = true).WithTools([tools]);
         var app = builder.Build();
+        // Eine Störung trifft nur Tool-Aufrufe, nicht das Auflisten der Tools.
+        app.Use(async (ctx, next) =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/mcp") && HttpMethods.IsPost(ctx.Request.Method))
+            {
+                ctx.Request.EnableBuffering();
+                string? methode = null;
+                try
+                {
+                    using var doc = await JsonDocument.ParseAsync(ctx.Request.Body);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("method", out var m) && m.ValueKind == JsonValueKind.String)
+                        methode = m.GetString();
+                }
+                catch (JsonException) { } // ungültiges JSON beantwortet der MCP-Endpunkt selbst
+                ctx.Request.Body.Position = 0;
+                if (methode == "tools/call"
+                    && ctx.RequestServices.GetRequiredService<Zustand>().StoerungGreift())
+                {
+                    ctx.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                    return;
+                }
+            }
+            await next();
+        });
         app.MapMcp("/mcp");
         app.MapPost("/reset", (Zustand z) => { z.Zuruecksetzen(); return Results.NoContent(); });
+        app.MapPost("/stoerung", (Zustand z, int? aufrufe) => { z.Stoerung = aufrufe ?? -1; return Results.NoContent(); });
         app.MapGet("/zustand", (Zustand z) => Results.Json(z.Bestand, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
         return app;
     }

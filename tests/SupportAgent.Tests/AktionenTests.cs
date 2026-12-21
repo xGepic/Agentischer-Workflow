@@ -44,7 +44,7 @@ public sealed class AktionenTests(SystemeFixture systeme) : IAsyncLifetime
         Assert.Equal(Status.Uebergeben, protokoll.Status);
         var ticket = await TicketImSystem("T-1");
         Assert.Equal("Entwicklung", ticket.GetProperty("team").GetString());
-        var notiz = Assert.Single(ticket.GetProperty("notizen").EnumerateArray()).GetString();
+        var notiz = Assert.Single(ticket.GetProperty("notizen").EnumerateArray(), n => n.GetString()!.StartsWith("Übergabe")).GetString();
         Assert.Contains("Fehler nicht reproduzierbar", notiz);
         Assert.Contains("kunde_finden", notiz);
     }

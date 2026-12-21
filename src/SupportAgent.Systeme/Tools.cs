@@ -4,6 +4,7 @@ using ModelContextProtocol.Server;
 
 namespace SupportAgent.Systeme;
 
+// Tools mit Präfix intern_ nutzt nur der Kern für seine Prüfregeln; weder der Agent noch der Ausführungsschritt bekommt sie.
 // Lesende Tools tragen ReadOnly = true. Nur diese sieht der Agent, alle anderen ruft allein der Ausführungsschritt des Kerns auf.
 
 [McpServerToolType]
@@ -22,8 +23,63 @@ public static class Crm
     public static string VertragLesen(Zustand z, string kundeId)
     {
         var k = z.Bestand.Kunden.FirstOrDefault(k => k.Id == kundeId) ?? throw new ArgumentException($"Kunde {kundeId} unbekannt");
-        return Json.Text(new { kundeId = k.Id, k.Tarif, k.Lizenzen, k.Laufzeitende, k.AdminKontakte });
+        return Json.Text(new { kundeId = k.Id, k.Tarif, k.Lizenzen, k.Laufzeitende, k.AdminKontakte, k.KuendigungZum });
     }
+
+    [McpServerTool(Name = "lizenzzahl_aendern"), Description("Ändert die Anzahl der Lizenzen im Vertrag des Kunden.")]
+    public static string LizenzzahlAendern(Zustand z, string kundeId, int neueAnzahl)
+    {
+        if (neueAnzahl < 1) throw new ArgumentException("Mindestens eine Lizenz.");
+        Finden(z, kundeId).Lizenzen = neueAnzahl;
+        return $"Lizenzzahl von {kundeId} auf {neueAnzahl} geändert.";
+    }
+
+    [McpServerTool(Name = "kuendigung_vormerken"), Description("Merkt die Kündigung des Vertrags zum Laufzeitende vor.")]
+    public static string KuendigungVormerken(Zustand z, string kundeId)
+    {
+        var k = Finden(z, kundeId);
+        k.KuendigungZum = k.Laufzeitende;
+        return $"Kündigung von {kundeId} zum {k.Laufzeitende} vorgemerkt.";
+    }
+
+    [McpServerTool(Name = "intern_kundenmerkmale", ReadOnly = true), Description("Nur für die Prüfregeln des Kerns: Name, Kontakte und IBAN aller Kunden.")]
+    public static string Kundenmerkmale(Zustand z) =>
+        Json.Text(z.Bestand.Kunden.Select(k => new { kundeId = k.Id, k.Name, k.Kontakte, k.Iban }));
+
+    static Kunde Finden(Zustand z, string kundeId) =>
+        z.Bestand.Kunden.FirstOrDefault(k => k.Id == kundeId) ?? throw new ArgumentException($"Kunde {kundeId} unbekannt");
+}
+
+[McpServerToolType]
+public static class ProduktAdmin
+{
+    [McpServerTool(Name = "kontostatus_lesen", ReadOnly = true), Description("Kontostatus im Produkt: aktive Lizenzen, letzte Anmeldung, Fehlerlog.")]
+    public static string Kontostatus(Zustand z, string kundeId)
+    {
+        var k = Finden(z, kundeId);
+        return Json.Text(new { k.KundeId, k.AktiveLizenzen, k.LetzteAnmeldung, k.Fehlerlog });
+    }
+
+    [McpServerTool(Name = "kundendaten_loeschen", Destructive = true), Description("Merkt die Löschung aller Daten des Kunden vor (Ausführung 30 Tage nach Vertragsende).")]
+    public static string KundendatenLoeschen(Zustand z, string kundeId)
+    {
+        Finden(z, kundeId).LoeschungVorgemerkt = true;
+        return $"Löschung der Daten von {kundeId} vorgemerkt.";
+    }
+
+    static Konto Finden(Zustand z, string kundeId) =>
+        z.Bestand.Konten.FirstOrDefault(k => k.KundeId == kundeId) ?? throw new ArgumentException($"Kunde {kundeId} unbekannt");
+}
+
+[McpServerToolType]
+public static class Wissensquelle
+{
+    [McpServerTool(Name = "dokumente_auflisten", ReadOnly = true), Description("Listet die Dokumente der Wissensquelle (Bedingungen, Preise, Regeln, Produkthilfe) mit ID und Titel.")]
+    public static string Auflisten(Zustand z) => Json.Text(z.Bestand.Dokumente.Select(d => new { d.Id, d.Titel }));
+
+    [McpServerTool(Name = "dokument_lesen", ReadOnly = true), Description("Liest ein Dokument der Wissensquelle.")]
+    public static string Lesen(Zustand z, string dokumentId) =>
+        z.Bestand.Dokumente.FirstOrDefault(d => d.Id == dokumentId)?.Text ?? throw new ArgumentException($"Dokument {dokumentId} unbekannt");
 }
 
 [McpServerToolType]

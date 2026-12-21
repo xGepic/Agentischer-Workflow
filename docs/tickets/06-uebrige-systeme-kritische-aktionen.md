@@ -4,12 +4,12 @@
 
 **Blockiert durch:** 05: Freigabe anwenden
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Lizenzzahl ändern, Kündigung vormerken und Kundendaten löschen sind kritisch und werden erst nach Freigabe ausgeführt
-- [ ] Verstoß: Löschung, wenn der Absender nicht als Admin-Kontakt des Kunden hinterlegt ist
-- [ ] Verstoß: Antwortentwurf mit Namen, E-Mail-Adressen oder IBANs anderer Kunden
-- [ ] Die Wissensquelle hat nur die Tools Auflisten und Lesen, ohne Suche oder Embedding-Index
-- [ ] Alle Mocks haben einen Rücksetz-Befehl und laden ihre Daten aus YAML
-- [ ] Ein Durchlauf zu einem technischen Problem mit Fehlerlog führt zur Weiterleitung an die Entwicklung mit Zusammenfassung
-- [ ] Die neuen Prüfregeln haben jeweils einen Test an der Kern-Schnittstelle
+- [x] Lizenzzahl ändern, Kündigung vormerken und Kundendaten löschen sind kritisch und werden erst nach Freigabe ausgeführt
+- [x] Verstoß: Löschung, wenn der Absender nicht als Admin-Kontakt des Kunden hinterlegt ist
+- [x] Verstoß: Antwortentwurf mit Namen, E-Mail-Adressen oder IBANs anderer Kunden
+- [x] Die Wissensquelle hat nur die Tools Auflisten und Lesen, ohne Suche oder Embedding-Index
+- [x] Alle Mocks haben einen Rücksetz-Befehl und laden ihre Daten aus YAML
+- [x] Ein Durchlauf zu einem technischen Problem mit Fehlerlog führt zur Weiterleitung an die Entwicklung mit Zusammenfassung
+- [x] Die neuen Prüfregeln haben jeweils einen Test an der Kern-Schnittstelle

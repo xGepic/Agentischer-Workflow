@@ -8,13 +8,16 @@ sealed class FakeModell(params ChatResponse[] skript) : IChatClient
     readonly Queue<ChatResponse> antworten = new(skript);
     public List<IReadOnlyList<string>> AngeboteneTools { get; } = [];
     public List<IReadOnlyList<ChatMessage>> Anfragen { get; } = [];
+    /// So lange braucht jede Antwort; bricht beim Abbruch des Aufrufs ab.
+    public TimeSpan Verzoegerung { get; init; }
 
-    public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
+    public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
     {
+        if (Verzoegerung > TimeSpan.Zero) await Task.Delay(Verzoegerung, cancellationToken);
         Anfragen.Add(messages.ToList());
         AngeboteneTools.Add(options?.Tools?.Select(t => t.Name).ToList() ?? []);
         if (antworten.Count == 0) throw new InvalidOperationException("Skript des Fake-Modells ist zu Ende.");
-        return Task.FromResult(antworten.Dequeue());
+        return antworten.Dequeue();
     }
 
     public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();

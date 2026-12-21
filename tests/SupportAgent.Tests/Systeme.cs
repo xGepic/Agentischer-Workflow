@@ -30,6 +30,10 @@ public sealed class SystemeFixture : IAsyncLifetime
         foreach (var a in adressen.Values) (await http.PostAsync(new Uri(a, "reset"), null)).EnsureSuccessStatusCode();
     }
 
+    /// Schaltet eine Störung ein: die nächsten n Tool-Aufrufe schlagen fehl, ohne n dauerhaft.
+    public async Task StoerungAsync(string system, int? aufrufe = null) =>
+        (await http.PostAsync(new Uri(adressen[system], aufrufe is null ? "stoerung" : $"stoerung?aufrufe={aufrufe}"), null)).EnsureSuccessStatusCode();
+
     /// Zustand eines Systems nach dem Durchlauf, so wie ihn das System selbst meldet.
     public async Task<JsonElement> ZustandAsync(string system) =>
         await http.GetFromJsonAsync<JsonElement>(new Uri(adressen[system], "zustand"));

@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="OllamaSharp" Version="5.5.7" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
   </ItemGroup>
 
   <ItemGroup>

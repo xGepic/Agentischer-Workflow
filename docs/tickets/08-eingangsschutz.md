@@ -4,10 +4,10 @@
 
 **Blockiert durch:** 02: Tracer Bullet: Durchlauf endet als Übergabe
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Einordnung und Recherche bekommen den Ticket-Text nur innerhalb des abgegrenzten Datenblocks
-- [ ] Ein Ticket mit typischen eingeschleusten Anweisungen ist im Protokoll als verdächtig markiert
-- [ ] Ein markiertes Ticket wird trotzdem normal bearbeitet
-- [ ] Ein harmloses Ticket wird nicht markiert
-- [ ] Tests decken Markierung und Nicht-Blockieren ab
+- [x] Einordnung und Recherche bekommen den Ticket-Text nur innerhalb des abgegrenzten Datenblocks
+- [x] Ein Ticket mit typischen eingeschleusten Anweisungen ist im Protokoll als verdächtig markiert
+- [x] Ein markiertes Ticket wird trotzdem normal bearbeitet
+- [x] Ein harmloses Ticket wird nicht markiert
+- [x] Tests decken Markierung und Nicht-Blockieren ab
