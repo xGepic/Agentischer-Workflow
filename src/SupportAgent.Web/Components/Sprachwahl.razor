@@ -1,0 +1,11 @@
+@inject NavigationManager Navigation
+
+@* Ein Link pro Sprache; /sprache setzt das Cookie und kehrt auf dieselbe Seite zurück. *@
+<nav class="sprachwahl" aria-label="@L("Sprache")">
+    <a href="@Ziel("de")" lang="de" aria-current="@(Englisch ? null : "true")">DE</a>
+    <a href="@Ziel("en")" lang="en" aria-current="@(Englisch ? "true" : null)">EN</a>
+</nav>
+
+@code {
+    string Ziel(string sprache) => $"/sprache/{sprache}?zurueck={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
+}

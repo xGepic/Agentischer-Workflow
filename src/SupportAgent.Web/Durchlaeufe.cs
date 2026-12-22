@@ -22,8 +22,11 @@ public sealed class Ablage
     }
 
     /// Zuletzt geänderte zuerst.
-    public List<Protokoll> Alle() =>
-        [.. Directory.EnumerateFiles(ordner, "*.json").OrderByDescending(File.GetLastWriteTimeUtc).Select(d => Protokoll.AusJson(File.ReadAllText(d)))];
+    public List<Protokoll> Alle() => [.. MitZeit().Select(x => x.Protokoll)];
+
+    /// Mit dem Zeitpunkt der letzten Änderung (für "heute ausgeführt"), zuletzt geänderte zuerst.
+    public List<(Protokoll Protokoll, DateTime Geaendert)> MitZeit() =>
+        [.. Directory.EnumerateFiles(ordner, "*.json").Select(d => (Protokoll.AusJson(File.ReadAllText(d)), File.GetLastWriteTime(d))).OrderByDescending(x => x.Item2)];
 
     public Protokoll? Laden(string ticketId)
     {

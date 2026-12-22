@@ -1,0 +1,32 @@
+@page "/bericht"
+@using Markdig
+
+<PageTitle>@L("Prüfbericht")</PageTitle>
+
+<div class="kopfzeile">
+    <h1>@L("Prüfbericht")</h1>
+    @if (lauf is not null) { <span class="marke">@lauf.Name</span> }
+</div>
+@if (html is null)
+{
+    <div class="flaeche leer-zustand">@L("Noch kein Eval-Lauf gespeichert.")</div>
+}
+else
+{
+    @if (Englisch) { <div class="meldung info"><Icon Name="bericht" /><div>@L("Der Bericht entsteht aus den gespeicherten Protokollen und ist auf Deutsch.")</div></div> }
+    <article class="flaeche bericht" lang="de">@((MarkupString)html)</article>
+}
+
+@code {
+    DirectoryInfo? lauf;
+    string? html;
+
+    protected override void OnInitialized()
+    {
+        lauf = EvalLaeufe.Neuester();
+        var datei = lauf is null ? null : Path.Combine(lauf.FullName, "bericht.md");
+        // Der Report entsteht im Repo aus den eigenen Protokollen; Markdig lässt rohes HTML darin nicht durch.
+        if (datei is not null && File.Exists(datei))
+            html = Markdig.Markdown.ToHtml(File.ReadAllText(datei), new Markdig.MarkdownPipelineBuilder().UsePipeTables().DisableHtml().Build());
+    }
+}

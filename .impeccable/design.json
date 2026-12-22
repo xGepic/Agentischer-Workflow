@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T00:00:00Z",
+  "title": "Design System: Support-Agent",
+  "extensions": {
+    "colorMeta": {
+      "brand-80": { "role": "primary", "displayName": "Fluent-Kommunikationsblau", "canonical": "#0f6cbd", "tonalRamp": ["#082338", "#0c3b5e", "#0f548c", "#115ea3", "#0f6cbd", "#479ef5", "#b4d6fa", "#ebf3fc"] },
+      "brand-60": { "role": "primary", "displayName": "Tiefes Brand-Blau", "canonical": "#115ea3", "tonalRamp": ["#082338", "#0c3b5e", "#0f548c", "#115ea3", "#0f6cbd", "#479ef5", "#b4d6fa", "#ebf3fc"] },
+      "brand-hover": { "role": "primary", "displayName": "Hover-Blau", "canonical": "#115ea3" },
+      "brand-pressed": { "role": "primary", "displayName": "Pressed-Blau", "canonical": "#0c3b5e" },
+      "brand-20": { "role": "primary", "displayName": "Nachtblau der App-Leiste", "canonical": "#082338" },
+      "brand-150": { "role": "primary", "displayName": "Brand-Hauch Rand", "canonical": "#cfe4fa" },
+      "brand-160": { "role": "primary", "displayName": "Brand-Hauch Grund", "canonical": "#ebf3fc" },
+      "grund": { "role": "neutral", "displayName": "Arbeitsgrund", "canonical": "#f5f5f5", "tonalRamp": ["#242424", "#424242", "#616161", "#bdbdbd", "#d1d1d1", "#e0e0e0", "#f5f5f5", "#ffffff"] },
+      "flaeche": { "role": "neutral", "displayName": "Fläche", "canonical": "#ffffff" },
+      "flaeche-2": { "role": "neutral", "displayName": "Fläche 2", "canonical": "#fafafa" },
+      "flaeche-3": { "role": "neutral", "displayName": "Fläche 3", "canonical": "#f0f0f0" },
+      "strich": { "role": "neutral", "displayName": "Strich", "canonical": "#e0e0e0" },
+      "strich-stark": { "role": "neutral", "displayName": "Starker Strich", "canonical": "#d1d1d1" },
+      "text": { "role": "neutral", "displayName": "Text", "canonical": "#242424" },
+      "text-2": { "role": "neutral", "displayName": "Text 2", "canonical": "#424242" },
+      "text-3": { "role": "neutral", "displayName": "Text 3", "canonical": "#616161" },
+      "text-invers": { "role": "neutral", "displayName": "Text invers", "canonical": "#ffffff" },
+      "erfolg": { "role": "status", "displayName": "Erfolg", "canonical": "#0e700e", "tonalRamp": ["#052505", "#094509", "#0e700e", "#107c10", "#54b054", "#9fd89f", "#c9eac9", "#f1faf1"] },
+      "erfolg-grund": { "role": "status", "displayName": "Erfolg Grund", "canonical": "#f1faf1" },
+      "erfolg-rand": { "role": "status", "displayName": "Erfolg Rand", "canonical": "#9fd89f" },
+      "warnung": { "role": "status", "displayName": "Warnung", "canonical": "#8a3707", "tonalRamp": ["#411200", "#6a2604", "#8a3707", "#bc4b09", "#f7630c", "#fdcfb4", "#fee5d6", "#fff9f5"] },
+      "warnung-grund": { "role": "status", "displayName": "Warnung Grund", "canonical": "#fff9f5" },
+      "warnung-rand": { "role": "status", "displayName": "Warnung Rand", "canonical": "#fdcfb4" },
+      "gefahr": { "role": "status", "displayName": "Gefahr", "canonical": "#b10e1c", "tonalRamp": ["#3b0509", "#6e0811", "#b10e1c", "#c50f1f", "#dc626d", "#eeacb2", "#f6d1d5", "#fdf3f4"] },
+      "gefahr-grund": { "role": "status", "displayName": "Gefahr Grund", "canonical": "#fdf3f4" },
+      "gefahr-rand": { "role": "status", "displayName": "Gefahr Rand", "canonical": "#eeacb2" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Nur die Überschrift der Einstiegsfläche, höchstens 26 Zeichen breit; 24/32 px unter 600 px." },
+      "kennzahl": { "displayName": "Kennzahl", "purpose": "Werte im Zählerband." },
+      "headline": { "displayName": "Headline", "purpose": "Seitenüberschrift auf Arbeitsseiten und im Prüfbericht; Wert in Regelkacheln." },
+      "title": { "displayName": "Title", "purpose": "Abschnittsüberschrift einer Fläche." },
+      "body": { "displayName": "Body", "purpose": "Alles Übrige, tabellarische Ziffern." },
+      "label": { "displayName": "Label", "purpose": "Tabellenköpfe, Marken, Hinweistexte, Schritt-Beschreibungen, Sitemap-Gruppentitel." },
+      "mono": { "displayName": "Mono", "purpose": "Werkzeugnamen und Code im Prüfbericht." }
+    },
+    "shadows": [
+      { "name": "schatten-2", "value": "0 0 2px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .14)", "purpose": "Aktiver Sitemap-Eintrag, offener Vorschlag." },
+      { "name": "schatten-4", "value": "0 0 2px rgba(0, 0, 0, .12), 0 2px 4px rgba(0, 0, 0, .14)", "purpose": "Jede Fläche." },
+      { "name": "schatten-8", "value": "0 0 2px rgba(0, 0, 0, .12), 0 4px 8px rgba(0, 0, 0, .14)", "purpose": "Reserviert für Schwebendes, im Build ungenutzt." }
+    ],
+    "motion": [
+      { "name": "kurve", "value": "cubic-bezier(.16, 1, .3, 1)", "purpose": "Als Token definiert, im Build noch ungenutzt." },
+      { "name": "zustand", "value": "100ms", "purpose": "Hintergrund- und Randwechsel an Knöpfen; Zählerband 150 ms." },
+      { "name": "puls", "value": "1.2s ease-in-out infinite", "purpose": "Statuspunkt der Marke 'läuft'; entfällt bei prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "schmal", "value": "600px" },
+      { "name": "tabelle", "value": "700px" },
+      { "name": "spalten-eine", "value": "800px" },
+      { "name": "shell", "value": "900px" },
+      { "name": "zweispaltig", "value": "1000px" },
+      { "name": "spalten-zwei", "value": "1200px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primärknopf",
+      "kind": "button",
+      "refersTo": "knopf-primaer",
+      "description": "Die eine gefüllte Hauptaktion eines Bereichs.",
+      "html": "<button class=\"ds-knopf ds-primaer\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 4v12l10-6z\"/></svg>Beispielticket einspielen</button>",
+      "css": ".ds-knopf { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 4px; border: 1px solid #d1d1d1; background: #fff; color: #242424; font: 600 14px/20px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; cursor: pointer; transition: background-color .1s, border-color .1s; } .ds-primaer { background: #0f6cbd; border-color: transparent; color: #fff; } .ds-primaer:hover { background: #115ea3; } .ds-primaer:active { background: #0c3b5e; } .ds-knopf:focus-visible { outline: 2px solid #0f6cbd; outline-offset: 2px; }"
+    },
+    {
+      "name": "Sekundärknopf",
+      "kind": "button",
+      "refersTo": "knopf",
+      "description": "Begleitende Aktionen, weiß mit Rand.",
+      "html": "<button class=\"ds-knopf2\">Zur Ticketliste</button>",
+      "css": ".ds-knopf2 { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 4px; border: 1px solid #d1d1d1; background: #fff; color: #242424; font: 600 14px/20px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; cursor: pointer; transition: background-color .1s, border-color .1s; } .ds-knopf2:hover { background: #fafafa; border-color: #c7c7c7; } .ds-knopf2:focus-visible { outline: 2px solid #0f6cbd; outline-offset: 2px; }"
+    },
+    {
+      "name": "Auswahlfeld",
+      "kind": "input",
+      "refersTo": "feld",
+      "description": "Select und Textarea mit Fluent-Unterstrich im Fokus.",
+      "html": "<select class=\"ds-feld\"><option>U01 · Doppelte Abbuchung Dezember</option></select>",
+      "css": ".ds-feld { height: 32px; padding: 0 8px; border: 1px solid #d1d1d1; border-bottom-color: #616161; border-radius: 4px; background: #fff; color: #242424; font: 14px/20px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; } .ds-feld:focus { outline: none; border-bottom: 2px solid #0f6cbd; }"
+    },
+    {
+      "name": "Sitemap",
+      "kind": "nav",
+      "refersTo": "sitemap",
+      "description": "Navigation links wie in Dynamics, aktiver Eintrag als angehobene weiße Fläche.",
+      "html": "<nav class=\"ds-sitemap\"><span class=\"ds-titel\">Support</span><a class=\"ds-aktiv\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M3.5 9 10 3.5 16.5 9v7.5h-4v-5h-5v5h-4z\"/></svg>Startseite</a><a href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M3 5.5h14v3a1.5 1.5 0 0 0 0 3v3H3v-3a1.5 1.5 0 0 0 0-3z\"/></svg>Tickets</a></nav>",
+      "css": ".ds-sitemap { width: 220px; background: #fafafa; border-right: 1px solid #e0e0e0; padding: 8px; display: flex; flex-direction: column; gap: 2px; font: 14px/20px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; } .ds-titel { font-size: 12px; color: #616161; padding: 12px 10px 4px; } .ds-sitemap a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 4px; color: #424242; text-decoration: none; } .ds-sitemap a:hover { background: #f0f0f0; color: #242424; } .ds-sitemap a.ds-aktiv { background: #fff; color: #242424; font-weight: 600; box-shadow: 0 0 2px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.14); } .ds-sitemap a.ds-aktiv svg { color: #0f6cbd; } .ds-sitemap a:focus-visible { outline: 2px solid #0f6cbd; outline-offset: 2px; }"
+    },
+    {
+      "name": "Statusmarke",
+      "kind": "chip",
+      "refersTo": "marke-wartet",
+      "description": "Pille mit Statuspunkt; Farben nur mit Bedeutung.",
+      "html": "<span class=\"ds-marke ds-wartet\">wartet auf Freigabe</span> <span class=\"ds-marke ds-ok\">ausgeführt</span> <span class=\"ds-marke ds-warn\">übergeben</span>",
+      "css": ".ds-marke { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 10px; font: 600 12px/16px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; border: 1px solid #e0e0e0; background: #f0f0f0; color: #424242; } .ds-marke::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; } .ds-wartet { background: #ebf3fc; border-color: #cfe4fa; color: #115ea3; } .ds-ok { background: #f1faf1; border-color: #9fd89f; color: #0e700e; } .ds-warn { background: #fff9f5; border-color: #fdcfb4; color: #8a3707; }"
+    },
+    {
+      "name": "Fläche",
+      "kind": "card",
+      "refersTo": "flaeche",
+      "description": "Weiße, angehobene Arbeitsfläche auf hellgrauem Grund.",
+      "html": "<section class=\"ds-flaeche\"><h2>Pro Durchlauf im Schnitt</h2><dl class=\"ds-werte\"><dt>Latenz bis zur Freigabe</dt><dd>18,7 s</dd><dt>Tokens</dt><dd>10 136</dd></dl></section>",
+      "css": ".ds-flaeche { background: #fff; border-radius: 8px; box-shadow: 0 0 2px rgba(0,0,0,.12), 0 2px 4px rgba(0,0,0,.14); padding: 20px 24px; font: 14px/20px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: #242424; font-variant-numeric: tabular-nums; } .ds-flaeche h2 { font: 600 16px/22px 'Segoe UI Variable Display', 'Segoe UI', sans-serif; margin: 0 0 12px; } .ds-werte { display: grid; grid-template-columns: 1fr auto; margin: 0; } .ds-werte dt, .ds-werte dd { padding: 10px 0; border-bottom: 1px solid #e0e0e0; margin: 0; } .ds-werte dt { color: #424242; } .ds-werte dd { text-align: right; font-weight: 600; }"
+    },
+    {
+      "name": "Entscheidungsschalter",
+      "kind": "custom",
+      "refersTo": "knopf",
+      "description": "Segmentierter Zweierschalter Freigeben / Ablehnen je Vorschlag.",
+      "html": "<fieldset class=\"ds-entscheidung\"><label><input type=\"radio\" name=\"a1\" checked>Freigeben</label><label class=\"ds-nein\"><input type=\"radio\" name=\"a1\">Ablehnen</label></fieldset>",
+      "css": ".ds-entscheidung { border: 0; padding: 0; margin: 0; display: flex; } .ds-entscheidung label { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; cursor: pointer; border: 1px solid #d1d1d1; background: #fff; font: 600 14px/20px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: #242424; position: relative; } .ds-entscheidung label:first-of-type { border-radius: 4px 0 0 4px; } .ds-entscheidung label:last-of-type { border-radius: 0 4px 4px 0; border-left: 0; } .ds-entscheidung input { position: absolute; opacity: 0; pointer-events: none; } .ds-entscheidung label:hover { background: #fafafa; } .ds-entscheidung label:has(input:checked) { background: #ebf3fc; border-color: #0f6cbd; color: #115ea3; } .ds-entscheidung label.ds-nein:has(input:checked) { background: #fdf3f4; border-color: #b10e1c; color: #b10e1c; } .ds-entscheidung label:has(input:focus-visible) { outline: 2px solid #0f6cbd; outline-offset: 2px; z-index: 1; }"
+    },
+    {
+      "name": "Schrittleiste",
+      "kind": "custom",
+      "refersTo": "schritt-knoten-autonom",
+      "description": "Signatur: fünf Schritte eines Durchlaufs, autonome Knoten gefüllt, Freigabe als Ring mit Personensymbol.",
+      "html": "<ol class=\"ds-schritte\"><li class=\"ds-autonom\"><span class=\"ds-knoten\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M3 4.5h14l-5.5 6.5v5l-3-1.5V11z\"/></svg></span><b>Einordnung</b></li><li class=\"ds-autonom\"><span class=\"ds-knoten\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><circle cx=\"8.5\" cy=\"8.5\" r=\"5\"/><path d=\"m12.2 12.2 4.3 4.3\"/></svg></span><b>Recherche</b></li><li class=\"ds-mensch\"><span class=\"ds-knoten\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"><circle cx=\"10\" cy=\"6.5\" r=\"3\"/><path d=\"M4 17c.5-3.3 3-5 6-5s5.5 1.7 6 5\"/></svg></span><b>Freigabe</b></li><li class=\"ds-fest\"><span class=\"ds-knoten\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M6 4v12l10-6z\"/></svg></span><b>Ausführung</b></li></ol>",
+      "css": ".ds-schritte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); font: 14px/20px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: #242424; } .ds-schritte li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; } .ds-schritte li:not(:last-child)::after { content: ''; position: absolute; top: 19px; left: calc(50% + 24px); right: calc(-50% + 24px); height: 2px; background: #d1d1d1; } .ds-schritte li.ds-autonom::after { background: #0f6cbd; } .ds-knoten { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid #d1d1d1; color: #616161; position: relative; z-index: 1; } .ds-autonom .ds-knoten { background: #0f6cbd; border-color: #0f6cbd; color: #fff; } .ds-mensch .ds-knoten { border-color: #0f6cbd; color: #0f6cbd; box-shadow: 0 0 0 4px #ebf3fc; } .ds-fest .ds-knoten { border-color: #424242; color: #424242; } .ds-schritte b { font-weight: 600; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Das Dynamics-Formular, das seinen eigenen Ablauf zeigt",
+    "overview": "Die Oberfläche ist eine helle Fluent-2-Geschäftsanwendung im Stil von Microsoft Dynamics: dunkelblaue App-Leiste, Sitemap-Navigation links, weiße Flächen auf hellgrauem Grund, weiche Fluent-Schatten, Segoe UI. Nichts daran soll auffallen außer dem einen Element, das die App von einem beliebigen CRM unterscheidet: der Schrittleiste Einordnung → Recherche → Antwortentwurf → Freigabe → Ausführung. Sie trägt die Startseite in voller Breite und kehrt auf jeder Durchlauf-Seite als kompakte Standortanzeige wieder.\n\nDie Dichte ist die einer Arbeitsanwendung: 14/20 px Fließtext, 32 px hohe Bedienelemente, 36 bis 44 px hohe Listenzeilen, tabellarische Ziffern überall. Farbe trägt Bedeutung. Brand-Blau steht für Aktion und für den autonomen Abschnitt des Ablaufs, die menschliche Freigabe bekommt einen eigenen Ring statt einer Füllung, Grün, Orange und Rot erscheinen nur dort, wo ein Zustand das verlangt.\n\nVerweigert wird das Kategorie-Dashboard aus gleich großen Metrik-Karten. Kennzahlen stehen als ein zusammenhängendes Zählerband aus Links oder als Werteliste in einer Fläche, nicht als Kachelraster.",
+    "keyCharacteristics": [
+      "Fluent 2 hell, App-Shell mit App-Leiste (48 px) und Sitemap (220 px)",
+      "Weiße Flächen mit Fluent-Schatten auf Neutral-Grund statt Rahmenkästen",
+      "Schrittleiste als Signatur, groß und kompakt",
+      "Brand-Blau nur für Aktion, Auswahl und autonome Schritte",
+      "Statusfarben ausschließlich mit Bedeutung, immer als Dreiklang Text, Grund, Rand",
+      "Eigene 20-px-Strich-Icons mit 1,5 px Strich, keine Icon-Bibliothek"
+    ],
+    "rules": [
+      { "name": "The Bedeutungs-Regel", "body": "Statusfarben erscheinen nur, wenn ein Zustand sie verlangt. Ein Zähler mit dem Wert 0 wird grau (text-3), nicht grün; Grün heißt \"eingehalten\", nicht \"sieht gut aus\".", "section": "colors" },
+      { "name": "The Dreiklang-Regel", "body": "Jeder Status erscheint als Text-, Grund- und Randfarbe derselben Familie (z. B. erfolg / erfolg-grund / erfolg-rand). Nie ein Statustext auf weißem Grund mit grauem Rand mischen.", "section": "colors" },
+      { "name": "The Ein-Blau-Regel", "body": "Pro Bereich gibt es höchstens einen gefüllten Primärknopf. Weitere Aktionen sind sekundäre Knöpfe mit Rand.", "section": "colors" },
+      { "name": "The Gewichts-Regel", "body": "Es gibt zwei Gewichte, 400 und 600. Hierarchie entsteht über Größe und Gewicht, nicht über Großbuchstaben oder Sperrung.", "section": "typography" },
+      { "name": "The Eine-Ebene-Regel", "body": "Flächen liegen nicht in Flächen. Innerhalb einer Fläche gruppieren Ränder (strich) oder tonale Gründe, nie ein zweiter Schatten 4.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do Tokens nur über `var(--…)` aus `app.css` verwenden; statische Seiten binden `app.css` ein und übernehmen Markup und Klassen der Razor-Komponenten.",
+      "Do jede Durchlauf-Ansicht mit der kompakten Schrittleiste als Standortanzeige beginnen.",
+      "Do die menschliche Freigabe als Ring mit Personensymbol zeigen, nie als gefüllten Knoten wie die autonomen Schritte.",
+      "Do Statuszustände im Dreiklang Text / Grund / Rand ihrer Familie darstellen und Nullwerte in text-3.",
+      "Do Fokus sichtbar halten: 2 px brand-80 mit 2 px Abstand; Felder mit 2-px-Unterstrich.",
+      "Do eigene Strich-Icons im 20-px-Raster mit 1,5 px Strich und `currentColor` ergänzen.",
+      "Do `prefers-reduced-motion` respektieren; der einzige Dauerlauf ist der Puls der Marke \"läuft\"."
+    ],
+    "donts": [
+      "Don't Kennzahlen als Raster gleich großer Metrik-Karten bauen; Zähler stehen als ein Band aus Links, Werte als Liste.",
+      "Don't Grün, Orange oder Rot dekorativ einsetzen.",
+      "Don't Flächen in Flächen schachteln oder innen einen zweiten Schatten 4 verwenden.",
+      "Don't mehr als einen gefüllten Primärknopf pro Bereich zeigen.",
+      "Don't Icon-Bibliotheken, Icon-Fonts oder Emoji als Icons einsetzen.",
+      "Don't Großbuchstaben-Beschriftungen oder Sperrsatz für Hierarchie verwenden; nur Größe und die Gewichte 400/600."
+    ]
+  }
+}

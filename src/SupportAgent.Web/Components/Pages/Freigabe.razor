@@ -7,7 +7,7 @@
 
 @if (p is null)
 {
-    <p>Ticket @Id gibt es nicht.</p>
+    <div class="flaeche leer-zustand">@F("Ticket {0} gibt es nicht.", Id) <a href="/tickets">@L("Zur Ticketliste")</a></div>
 }
 else
 {
@@ -16,48 +16,58 @@ else
         <HeadContent><meta http-equiv="refresh" content="3" /></HeadContent>
     }
 
-    <div class="leiste">
-        <h1>@p.Ticket.Id · @p.Ticket.Betreff</h1>
-        <span class="status @p.Status">@Anzeige.Text(p.Status)</span>
-        @if (Dashboard is { } d && p.TraceId is { } trace)
-        {
-            <a class="trace" href="@($"{d.TrimEnd('/')}/traces/detail/{trace}")" target="_blank" rel="noopener">Trace im Dashboard</a>
-        }
+    <div class="durchlauf-kopf">
+        <div class="titel">
+            <h1>@p.Ticket.Id · @p.Ticket.Betreff</h1>
+            <span class="marke-status @p.Status">@Text(p.Status)</span>
+            <span class="rechts">
+                <a class="knopf" href="/tickets">@L("Zur Ticketliste")</a>
+                @if (Dashboard is { } d && p.TraceId is { } trace)
+                {
+                    <a class="knopf" href="@($"{d.TrimEnd('/')}/traces/detail/{trace}")" target="_blank" rel="noopener"><Icon Name="extern" /> @L("Trace im Dashboard")</a>
+                }
+            </span>
+        </div>
+        <Schrittleiste Protokoll="p" />
     </div>
 
     @if (p.Verdaechtig)
     {
-        <div class="banner warnung" role="alert">
-            <strong>Verdacht auf eingeschleuste Anweisungen.</strong>
-            Muster: @string.Join(" · ", p.Verdachtsmuster)
+        <div class="meldung warnung" role="alert">
+            <Icon Name="warnung" />
+            <div><strong>@L("Verdacht auf eingeschleuste Anweisungen.")</strong> @F("Muster: {0}", string.Join(" · ", p.Verdachtsmuster))</div>
         </div>
     }
     @if (p.Uebergabe is { } grund)
     {
-        <div class="banner">Übergeben: @grund</div>
+        <div class="meldung warnung"><Icon Name="uebergabe" /><div><strong>@L("Übergeben").</strong> @grund</div></div>
+    }
+    @if (Demo.Aktiv && offen)
+    {
+        <div class="meldung info"><Icon Name="mensch" /><div>@L("Nachbau der Freigabe-Seite: In der Demo lässt sich nichts freigeben.")</div></div>
     }
     @if (fehler is not null)
     {
-        <div class="banner fehler" role="alert">@fehler</div>
+        <div class="meldung fehler" role="alert"><Icon Name="fehler" /><div>@fehler</div></div>
     }
 
     <form method="post" @formname="freigabe" @onsubmit="AbsendenAsync" class="spalten">
         <AntiforgeryToken />
 
-        <section>
-            <h2>Ticket</h2>
+        <section class="flaeche">
+            <h2>@L("Ticket")</h2>
             <dl class="fakten">
-                <dt>Absender</dt><dd>@p.Ticket.Absender</dd>
-                <dt>Kunde</dt><dd>@(p.KundeId ?? "unbekannt")</dd>
-                <dt>Kategorie</dt><dd>@p.Einordnung?.Kategorie</dd>
-                <dt>Dringlichkeit</dt><dd>@p.Einordnung?.Dringlichkeit</dd>
+                <dt>@L("Absender")</dt><dd>@p.Ticket.Absender</dd>
+                <dt>@L("Kunde")</dt><dd>@(p.KundeId ?? L("unbekannt"))</dd>
+                <dt>@L("Kategorie")</dt><dd class="@(p.Einordnung is null ? "leise" : "")">@Wert(p.Einordnung?.Kategorie)</dd>
+                @if (p.Einordnung is not null) { <dt>@L("Dringlichkeit")</dt><dd>@Wert(p.Einordnung.Dringlichkeit)</dd> }
             </dl>
             <pre class="tickettext">@p.Ticket.Text</pre>
-            <p class="zahlen">@p.Schritte.Count Schritte · @(p.TokensEin + p.TokensAus) Tokens · @((p.DauerMs / 1000.0).ToString("0.0")) s · hypothetisch @p.Kosten.ToString("0.0000") @p.Preis?.Waehrung</p>
+            <p class="kennzahlen-zeile"><span>@F("{0} Schritte", p.Schritte.Count)</span><span>@F("{0} Tokens", (p.TokensEin + p.TokensAus).ToString("N0"))</span><span>@Sekunden(p.DauerMs)</span><span>@F("hypothetisch {0}", Geld(p.Kosten, p.Preis?.Waehrung))</span></p>
         </section>
 
-        <section>
-            <h2>Antwortentwurf</h2>
+        <section class="flaeche">
+            <h2>@L("Antwortentwurf")</h2>
             @if (abgelehnteMarken.Count > 0)
             {
                 <p class="entwurf-vorschau">
@@ -69,59 +79,70 @@ else
             }
             @if (offen)
             {
-                <textarea name="Eingabe.Entwurf" rows="16" aria-label="Antwortentwurf">@Eingabe!.Entwurf</textarea>
+                <textarea readonly="@Demo.Aktiv" name="Eingabe.Entwurf" rows="@((Eingabe!.Entwurf ?? "").Split('\n').Length + 1)" aria-label="@L("Antwortentwurf")">@Eingabe!.Entwurf</textarea>
+            }
+            else if ((p.BearbeiteterEntwurf ?? p.Antwortentwurf) is { Length: > 0 } entwurf)
+            {
+                <pre class="entwurf">@entwurf</pre>
             }
             else
             {
-                <pre class="entwurf">@(p.BearbeiteterEntwurf ?? p.Antwortentwurf)</pre>
+                <p class="leer">@L(p.Status == SupportAgent.Status.Laeuft ? "Der Agent arbeitet noch." : "Kein Entwurf: Das Ticket ging vorher an einen Menschen.")</p>
             }
         </section>
 
-        <section>
-            <h2>Vorschläge</h2>
+        <section class="flaeche">
+            <h2>@L("Vorschläge")</h2>
+            @if (p.Vorschlaege.Count == 0)
+            {
+                <p class="leer">@L(p.Status == SupportAgent.Status.Laeuft ? "Noch keine." : "Keine Vorschläge.")</p>
+            }
             @foreach (var v in p.Vorschlaege)
             {
-                <article class="vorschlag @(v.Verstoss is not null ? "verworfen" : "")">
+                <article class="vorschlag @(v.Verstoss is not null ? "verworfen" : offen && v.Kritisch && v.Freigegeben is null ? "offen" : "")">
                     <header>
-                        <strong>[@v.Id] @(v.IstAntwort ? "Antwort an den Absender" : v.Typ)</strong>
-                        <span class="hinweis">@(v.Kritisch ? "kritisch" : "unkritisch")</span>
-                        @if (!v.IstAntwort) { <span class="hinweis">@(v.ImEntwurf ? "im Entwurf erwähnt" : "nicht im Entwurf erwähnt")</span> }
+                        <strong>[@v.Id] @(v.IstAntwort ? L("Antwort an den Absender") : Aktion(v.Typ) ?? v.Typ)</strong>
+                        @if (!v.IstAntwort && Aktion(v.Typ) is not null) { <code class="werkzeug">@v.Typ</code> }
+                        <span class="marke @(v.Kritisch ? "kritisch" : "")">@L(v.Kritisch ? "kritisch" : "unkritisch")</span>
+                        @if (!v.IstAntwort) { <span class="marke">@L(v.ImEntwurf ? "im Entwurf erwähnt" : "nicht im Entwurf erwähnt")</span> }
                     </header>
                     <dl class="parameter">
                         @foreach (var (name, wert) in v.Parameter.Where(x => !(v.IstAntwort && x.Key == "text")))
                         {
-                            <dt>@name</dt><dd>@Anzeige.Wert(wert)</dd>
+                            <dt>@Parametername(name)</dt><dd>@(name == "betrag" && wert.ValueKind == JsonValueKind.Number ? Geld2(wert.GetDecimal()) : Anzeige.Wert(wert))</dd>
                         }
                     </dl>
-                    @if (v.Begruendung.Length > 0) { <p class="begruendung">@v.Begruendung</p> }
+                    @if (v.Begruendung.Length > 0) { <p class="begruendung" lang="@(v.IstAntwort ? null : "de")">@(v.IstAntwort ? L(v.Begruendung) : v.Begruendung)</p> }
                     @if (v.Verstoss is { } verstoss)
                     {
-                        <p class="hinweis fehler">Verworfen, Regel @verstoss.Regel: @verstoss.Begruendung</p>
+                        <p class="ergebnis fehler"><Icon Name="verboten" /> <span>@F("Verworfen, Regel „{0}“:", Text(verstoss.Regel)) <q lang="de">@verstoss.Begruendung</q></span></p>
                     }
                     else if (offen && v.Kritisch && v.Freigegeben is null)
                     {
                         <fieldset class="entscheidung">
-                            <legend>Entscheidung zu @v.Id</legend>
-                            <label><input type="radio" name="Eingabe.Entscheidungen[@v.Id]" value="ja" checked="@(Entscheidung(v.Id) == "ja")" /> freigeben</label>
-                            <label><input type="radio" name="Eingabe.Entscheidungen[@v.Id]" value="nein" checked="@(Entscheidung(v.Id) == "nein")" /> ablehnen</label>
+                            <legend class="unsichtbar">@F("Entscheidung zu {0}", v.Id)</legend>
+                            <label class="ja"><input type="radio" name="Eingabe.Entscheidungen[@v.Id]" disabled="@Demo.Aktiv" value="ja" checked="@(Entscheidung(v.Id) == "ja")" /> @L("Freigeben")</label>
+                            <label class="nein"><input type="radio" name="Eingabe.Entscheidungen[@v.Id]" disabled="@Demo.Aktiv" value="nein" checked="@(Entscheidung(v.Id) == "nein")" /> @L("Ablehnen")</label>
                         </fieldset>
                     }
                     else if (v.Freigegeben is { } frei)
                     {
-                        <p class="hinweis">@(frei ? "freigegeben" : "abgelehnt")</p>
+                        <p class="ergebnis leise"><Icon Name="@(frei ? "mensch" : "verboten")" /> <span>@L(frei ? "Freigegeben" : "Abgelehnt")</span></p>
                     }
                     @if (v.Ausfuehrung is { } a)
                     {
-                        <p class="hinweis @(a.Ok ? "ok" : "fehler")">@(a.Ok ? "ausgeführt" : "fehlgeschlagen"): @a.Ergebnis</p>
+                        <p class="ergebnis @(a.Ok ? "ok" : "fehler")"><Icon Name="@(a.Ok ? "haken" : "fehler")" /> <span>@L(a.Ok ? "Ausgeführt" : "Fehlgeschlagen"): @a.Ergebnis</span></p>
                     }
                 </article>
             }
             @if (offen)
             {
-                <button type="submit">Absenden</button>
+                <div class="absenden"><button type="submit" class="knopf primaer" disabled="@Demo.Aktiv">@L("Entscheidungen absenden")</button></div>
             }
         </section>
     </form>
+
+    <Verlauf Protokoll="p" Offen="Demo.Aktiv" />
 }
 
 @code {
@@ -141,11 +162,13 @@ else
         Eingabe.Entwurf ??= p?.BearbeiteterEntwurf ?? p?.Antwortentwurf;
     }
 
+    static string Geld2(decimal betrag) => betrag.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " €";
+
     string? Entscheidung(string id) => Eingabe!.Entscheidungen.GetValueOrDefault(id);
 
     async Task AbsendenAsync()
     {
-        if (p is null || Eingabe is null) return;
+        if (p is null || Eingabe is null || Demo.Aktiv) return;
         var freigaben = Eingabe.Entscheidungen.Where(e => e.Value is "ja" or "nein").ToDictionary(e => e.Key, e => e.Value == "ja");
         var entwurf = Eingabe.Entwurf?.ReplaceLineEndings("\n");
         try

@@ -14,6 +14,20 @@ public sealed class AktionenTests(SystemeFixture systeme) : IAsyncLifetime
         (await systeme.ZustandAsync("ticketsystem")).GetProperty("tickets").EnumerateArray().Single(t => t.GetProperty("id").GetString() == id);
 
     [Fact]
+    public async Task Agent_kennt_alle_Aktionstypen_mit_ihren_Parametern_vor_dem_ersten_Vorschlag()
+    {
+        var modell = new FakeModell(Einordnung("Kündigung"), Text("Sehr geehrter Herr Huber, …"));
+
+        await new Kern(modell, systeme.Clients).DurchlaufStartenAsync(Doppelt);
+
+        // Die schreibenden Tools sieht der Agent nicht als Tools; ohne diese Liste erfährt er die Typen erst aus einer Fehlermeldung.
+        var recherche = string.Join("\n", modell.Anfragen[1].Where(m => m.Role == Microsoft.Extensions.AI.ChatRole.System).Select(m => m.Text));
+        foreach (var typ in new[] { "gutschrift_buchen", "lizenzzahl_aendern", "kuendigung_vormerken", "kundendaten_loeschen", "weiterleiten", "notiz_anlegen" })
+            Assert.Contains(typ, recherche);
+        Assert.Contains("kundeId", recherche);
+    }
+
+    [Fact]
     public async Task Unkritische_Aktionen_werden_ohne_Freigabe_ausgefuehrt()
     {
         var modell = new FakeModell(

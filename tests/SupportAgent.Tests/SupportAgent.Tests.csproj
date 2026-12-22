@@ -19,6 +19,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SupportAgent.Kern\SupportAgent.Kern.csproj" />
     <ProjectReference Include="..\..\src\SupportAgent.Systeme\SupportAgent.Systeme.csproj" />
+    <ProjectReference Include="..\..\src\SupportAgent.Eval\SupportAgent.Eval.csproj" />
+    <ProjectReference Include="..\..\src\SupportAgent.Web\SupportAgent.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>

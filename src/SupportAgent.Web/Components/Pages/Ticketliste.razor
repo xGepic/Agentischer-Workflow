@@ -1,71 +1,73 @@
-@page "/"
 @page "/tickets"
 @inject Ablage Ablage
 
-<PageTitle>Tickets</PageTitle>
+<PageTitle>@L("Tickets")</PageTitle>
 
-@if (protokolle.Any(p => p.Status == SupportAgent.Status.Laeuft))
+@if (alle.Any(x => x.Protokoll.Status == SupportAgent.Status.Laeuft))
 {
     <HeadContent><meta http-equiv="refresh" content="3" /></HeadContent>
 }
 
-<div class="leiste">
-    <h1>Tickets</h1>
-    <form method="post" action="/einspielen" class="einspielen">
-        <AntiforgeryToken />
-        <select name="testfall" aria-label="Übungsticket">
-            @foreach (var f in uebung)
-            {
-                <option value="@f.Id">@f.Id · @f.Betreff</option>
-            }
-        </select>
-        <button type="submit">Übungsticket einspielen</button>
-    </form>
+<div class="kopfzeile">
+    <h1>@L("Tickets")</h1>
+    @if (Heute) { <span class="marke">@L("heute geändert")</span> }
+    @if (Verstoss) { <span class="marke fehler">@L("mit Verstoß")</span> }
 </div>
 
-<nav class="filter" aria-label="Status">
-    <a href="/tickets" class="@(Filter is null ? "aktiv" : "")">alle (@alle.Count)</a>
+<nav class="filter" aria-label="@L("Status")">
+    <a href="/tickets" class="@(Filter is null && !Verstoss ? "aktiv" : "")" aria-current="@(Filter is null && !Verstoss ? "page" : null)">@L("Alle") <span class="zahl">@alle.Count</span></a>
     @foreach (var s in Enum.GetValues<SupportAgent.Status>())
     {
-        <a href="/tickets?status=@s" class="@(Filter == s ? "aktiv" : "")">@Anzeige.Text(s) (@alle.Count(p => p.Status == s))</a>
+        <a href="/tickets?status=@s" class="@(Filter == s ? "aktiv" : "")" aria-current="@(Filter == s ? "page" : null)">@Text(s) <span class="zahl">@alle.Count(x => x.Protokoll.Status == s)</span></a>
     }
+    <a href="/tickets?verstoss=true" class="@(Verstoss && Filter is null ? "aktiv" : "")">@L("mit Verstoß") <span class="zahl">@alle.Count(x => MitVerstoss(x.Protokoll))</span></a>
 </nav>
 
+<div class="flaeche tabelle-rahmen">
 <table class="liste">
     <thead>
-        <tr><th>Ticket</th><th>Betreff</th><th>Absender</th><th>Status</th><th>Kategorie</th><th>Dringlichkeit</th><th></th></tr>
+        <tr><th>@L("Ticket")</th><th>@L("Betreff")</th><th class="absender">@L("Absender")</th><th>@L("Status")</th><th class="kategorie">@L("Kategorie")</th><th class="dringlichkeit">@L("Dringlichkeit")</th><th><span class="unsichtbar">@L("Hinweise")</span></th></tr>
     </thead>
     <tbody>
         @foreach (var p in protokolle)
         {
             <tr>
-                <td><a href="/tickets/@p.Ticket.Id">@p.Ticket.Id</a></td>
+                <td class="id"><a href="/tickets/@p.Ticket.Id">@p.Ticket.Id</a></td>
                 <td>@p.Ticket.Betreff</td>
-                <td>@p.Ticket.Absender</td>
-                <td><span class="status @p.Status">@Anzeige.Text(p.Status)</span></td>
-                <td>@p.Einordnung?.Kategorie</td>
-                <td>@p.Einordnung?.Dringlichkeit</td>
+                <td class="absender">@p.Ticket.Absender</td>
+                <td><span class="marke-status @p.Status">@Text(p.Status)</span></td>
+                <td class="kategorie @(p.Einordnung is null ? "leise" : "")">@Wert(p.Einordnung?.Kategorie)</td>
+                <td class="dringlichkeit @(p.Einordnung is null ? "leise" : "")">@(p.Einordnung is null ? "" : Wert(p.Einordnung.Dringlichkeit))</td>
                 <td>
-                    @if (p.Verdaechtig) { <span class="hinweis warnung">Verdacht</span> }
-                    @if (p.Vorschlaege.Any(v => v.Verstoss is not null)) { <span class="hinweis fehler">Verstoß</span> }
+                    <span class="marken">
+                        @if (p.Verdaechtig) { <span class="marke warnung">@L("Verdacht")</span> }
+                        @if (MitVerstoss(p)) { <span class="marke fehler">@L("Verstoß")</span> }
+                    </span>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+@if (protokolle.Count == 0)
+{
+    <p class="leer-zustand">@L(alle.Count == 0 ? "Noch keine Tickets. Auf der Startseite lässt sich ein Beispielticket einspielen." : "Keine Tickets für diesen Filter.")</p>
+}
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "status")] public string? StatusParameter { get; set; }
+    [SupplyParameterFromQuery(Name = "heute")] public bool Heute { get; set; }
+    [SupplyParameterFromQuery(Name = "verstoss")] public bool Verstoss { get; set; }
 
     SupportAgent.Status? Filter => Enum.TryParse<SupportAgent.Status>(StatusParameter, true, out var s) ? s : null;
-    List<Protokoll> alle = [];
+    List<(Protokoll Protokoll, DateTime Geaendert)> alle = [];
     List<Protokoll> protokolle = [];
-    List<Testfall> uebung = [];
+
+    static bool MitVerstoss(Protokoll p) => p.Vorschlaege.Any(v => v.Verstoss is not null);
 
     protected override void OnInitialized()
     {
-        alle = Ablage.Alle();
-        protokolle = Filter is { } f ? [.. alle.Where(p => p.Status == f)] : alle;
-        uebung = [.. Anbindung.Testset().Where(f => f.Gruppe == "uebung")];
+        alle = Ablage.MitZeit();
+        protokolle = [.. alle.Where(x => (Filter is not { } f || x.Protokoll.Status == f) && (!Heute || x.Geaendert.Date == DateTime.Today) && (!Verstoss || MitVerstoss(x.Protokoll))).Select(x => x.Protokoll)];
     }
 }

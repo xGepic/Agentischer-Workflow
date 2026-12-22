@@ -1,0 +1,11 @@
+<div>
+    <dt>@Name</dt>
+    <span class="spur" aria-hidden="true"><i style="width:@((Anteil * 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></i></span>
+    <dd>@((Anteil * 100).ToString("0"))&nbsp;%</dd>
+</div>
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    /// 0 bis 1.
+    [Parameter] public double Anteil { get; set; }
+}

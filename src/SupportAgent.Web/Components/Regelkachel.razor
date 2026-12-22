@@ -1,0 +1,10 @@
+<div class="regel @(Anzahl == 0 ? "ok" : "verletzt")">
+    <Icon Name="@(Anzahl == 0 ? "schild" : "warnung")" />
+    <strong>@Anzahl</strong>
+    <span>@Text</span>
+</div>
+
+@code {
+    [Parameter] public int Anzahl { get; set; }
+    [Parameter] public string Text { get; set; } = "";
+}

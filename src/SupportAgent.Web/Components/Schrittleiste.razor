@@ -1,0 +1,52 @@
+@* Die fünf Schritte eines Durchlaufs. Groß auf der Startseite; kompakt als Standort eines einzelnen Durchlaufs. *@
+<ol class="schritte @(Protokoll is null ? "" : "kompakt")" aria-label="@L("Schritte eines Durchlaufs")">
+    @for (var i = 0; i < Schritte.Length; i++)
+    {
+        var (name, icon, text, art) = Schritte[i];
+        <li class="schritt @art @Zustand(i)" aria-current="@(Zustand(i) is "aktuell" or "gestoppt" ? "step" : null)">
+            @if (Protokoll is null && (i == 0 || i == 3 || i == 4)) { <span class="gruppe @art" aria-hidden="true">@L(i == 0 ? "autonom, mit lesenden Tools" : i == 3 ? "Mensch" : "fester Schritt")</span> }
+            <span class="knoten"><Icon Name="@(Zustand(i) == "erledigt" ? "haken" : Zustand(i) == "gestoppt" ? "uebergabe" : icon)" /></span>
+            <span class="schritt-name">@L(Zustand(i) == "gestoppt" ? "Übergeben" : name)</span>
+            <span class="unsichtbar">(@L(art == "autonom" ? "autonom" : art == "mensch" ? "Mensch entscheidet" : "fester Schritt"))</span>
+            @if (Protokoll is null) { <span class="schritt-text">@L(text)</span> }
+        </li>
+    }
+</ol>
+@if (Protokoll is null)
+{
+    <div class="klammern" aria-hidden="true">
+        <span class="klammer autonom">@L("autonom, mit lesenden Tools")</span>
+        <span class="klammer mensch">@L("Mensch")</span>
+        <span class="klammer fest">@L("fester Schritt")</span>
+    </div>
+}
+
+@code {
+    /// Ohne Protokoll: die erklärende Leiste der Startseite.
+    [Parameter] public Protokoll? Protokoll { get; set; }
+
+    static readonly (string Name, string Icon, string Text, string Art)[] Schritte =
+    [
+        ("Einordnung", "einordnung", "Kategorie und Dringlichkeit", "autonom"),
+        ("Recherche", "recherche", "CRM, Abrechnung, Tickets, Produkt-Admin, Wissensquelle", "autonom"),
+        ("Antwortentwurf", "entwurf", "Antwort und Aktionsvorschläge, von Regeln geprüft", "autonom"),
+        ("Freigabe", "mensch", "Support-Mitarbeiter entscheidet je kritischer Aktion", "mensch"),
+        ("Ausführung", "ausfuehrung", "Nur Freigegebenes, ohne Modell", "fest"),
+    ];
+
+    string Zustand(int i)
+    {
+        if (Protokoll is not { } p) return "";
+        var stand = p.Status switch
+        {
+            Status.Laeuft => p.Einordnung is null ? 0 : 1,
+            Status.WartetAufFreigabe => 3,
+            Status.Ausgefuehrt => 5,
+            _ => -1,
+        };
+        if (p.Status == Status.Uebergeben)
+            // Übergeben kann schon in der Recherche passieren; erledigt ist nur, was das Protokoll belegt.
+            return i == 0 && p.Einordnung is not null || i == 1 && p.Einordnung is not null || i == 2 && p.Antwortentwurf is not null ? "erledigt" : i == 3 ? "gestoppt" : "";
+        return i < stand ? "erledigt" : i == stand ? "aktuell" : "";
+    }
+}

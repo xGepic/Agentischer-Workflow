@@ -9,3 +9,6 @@ TestResults/
 
 # Protokolle einzelner Durchläufe (Eval-Läufe fürs Repo legt Ticket 13 fest)
 protokolle/
+
+# Arbeitsmaterial von /impeccable (Screenshots)
+.impeccable/review/

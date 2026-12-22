@@ -1,0 +1,41 @@
+@* Alle Schritte eines Durchlaufs als Zeitleiste: Modell, Tool, Prüfung, Ausführung, mit Tokens, Latenz und Kosten. *@
+<details class="flaeche verlauf" id="verlauf" open="@Offen">
+    <summary><h2>@L("Verlauf")</h2> <span class="leise klein">@F("{0} Schritte", Protokoll.Schritte.Count)</span></summary>
+    <ol class="zeitleiste">
+        @{ long zeit = 0; }
+        @foreach (var s in Protokoll.Schritte)
+        {
+            zeit += s.DauerMs;
+            <li class="schritt-zeile @s.Art @(s.Ok ? "" : "fehlgeschlagen")">
+                <span class="art"><Icon Name="@(s.Art switch { SchrittArt.Modell => "entwurf", SchrittArt.Tool => "recherche", SchrittArt.Pruefung => "schild", _ => "ausfuehrung" })" /></span>
+                <div class="was">
+                    <strong>@L(ArtText(s.Art))</strong> <code>@s.Name</code>
+                    @if (!s.Ok) { <span class="marke fehler">@L("fehlgeschlagen")</span> }
+                    @if (s.Gekuerzt) { <span class="marke">@L("gekürzt")</span> }
+                    @if (Kurz(s.Eingabe) is { Length: > 0 } ein && s.Art != SchrittArt.Modell) { <div class="eingabe">@ein</div> }
+                    @if (Kurz(s.Ergebnis) is { Length: > 0 } erg) { <div class="ergebnis-text">@erg</div> }
+                </div>
+                <dl class="mass">
+                    @if (s.TokensEin + s.TokensAus > 0) { <div><dt>@L("Tokens")</dt><dd>@((s.TokensEin + s.TokensAus).ToString("N0"))</dd></div> }
+                    @if (s.DauerMs > 0) { <div><dt>@L("Latenz")</dt><dd>@Sekunden(s.DauerMs)</dd></div> }
+                    @if (s.Kosten > 0) { <div><dt>@L("Kosten")</dt><dd>@Geld(s.Kosten, Protokoll.Preis?.Waehrung)</dd></div> }
+                </dl>
+            </li>
+        }
+    </ol>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public Protokoll Protokoll { get; set; } = default!;
+    [Parameter] public bool Offen { get; set; }
+
+    static string ArtText(SchrittArt a) => a switch
+    {
+        SchrittArt.Modell => "Modell",
+        SchrittArt.Tool => "Tool",
+        SchrittArt.Pruefung => "Prüfung",
+        _ => "Ausführung",
+    };
+
+    static string? Kurz(string? s) => s is null ? null : s.Length <= 280 ? s : s[..280] + " …";
+}
