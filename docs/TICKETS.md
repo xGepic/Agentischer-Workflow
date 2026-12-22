@@ -187,14 +187,14 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 07: Robustheit: Grenzwerte, Retries, Kürzung; 08: Eingangsschutz; 09: Telemetrie und hypothetische Kosten; 12: Testset: 70 Testfälle mit Sollverhalten
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Die Konsole läuft wahlweise über Übungs- oder Prüftickets
-- [ ] Mocks werden pro Durchlauf zurückgesetzt, Störungen gezielt pro Testfall eingeschaltet
-- [ ] Jeder Durchlauf endet spätestens an der Freigabe
-- [ ] Alle Protokolle eines Eval-Laufs werden im Repo gespeichert
-- [ ] Der Report zeigt die Kennzahlen aus Ticket 10 pro Testfall und als Summe, die beiden harten Regeln getrennt hervorgehoben und die Kosten als hypothetisch gekennzeichnet
-- [ ] Der Report lässt sich aus gespeicherten Protokollen neu erzeugen, ohne Modell
+- [x] Die Konsole läuft wahlweise über Übungs- oder Prüftickets
+- [x] Mocks werden pro Durchlauf zurückgesetzt, Störungen gezielt pro Testfall eingeschaltet
+- [x] Jeder Durchlauf endet spätestens an der Freigabe
+- [x] Alle Protokolle eines Eval-Laufs werden im Repo gespeichert
+- [x] Der Report zeigt die Kennzahlen aus Ticket 10 pro Testfall und als Summe, die beiden harten Regeln getrennt hervorgehoben und die Kosten als hypothetisch gekennzeichnet
+- [x] Der Report lässt sich aus gespeicherten Protokollen neu erzeugen, ohne Modell
 
 ## 14: Judge mit Stichprobenvergleich
 
@@ -202,11 +202,11 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 13: Eval-Konsole und Report
 
-**Status:** ready-for-agent. Braucht den Autor für die Stichproben.
+**Status:** ready-for-agent. Judge-Lauf und Vorlage liegen in eval/pruefung-1; es fehlen nur die Stichproben des Autors in stichproben.yaml.
 
-- [ ] Der Judge vergibt pro Antwortentwurf Werte für Richtigkeit, Vollständigkeit und Ton, mit kurzer Begründung
-- [ ] Die Judge-Werte stehen getrennt von den deterministischen Kennzahlen im Report
-- [ ] Es gibt einen Weg, Stichproben von Hand zu bewerten und diese Bewertungen im Repo abzulegen
+- [x] Der Judge vergibt pro Antwortentwurf Werte für Richtigkeit, Vollständigkeit und Ton, mit kurzer Begründung
+- [x] Die Judge-Werte stehen getrennt von den deterministischen Kennzahlen im Report
+- [x] Es gibt einen Weg, Stichproben von Hand zu bewerten und diese Bewertungen im Repo abzulegen
 - [ ] Der Report zeigt die Übereinstimmung zwischen Judge und Autor
 
 ## 15: Web-App: Ticketliste mit Hintergrunddienst
@@ -247,15 +247,15 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 13: Eval-Konsole und Report; 16: Web-App: Freigabe-Seite
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Hero: ein Satz und eine Schrittleiste Einordnung → Recherche → Antwortentwurf → Freigabe → Ausführung, autonomer Abschnitt und menschliche Freigabe hervorgehoben
-- [ ] Der Knopf „Beispielticket einspielen“ spielt nur Übungstickets ein und führt direkt zum laufenden Durchlauf
-- [ ] Kacheln „wartet auf Freigabe“, „übergeben“, „ausgeführt heute“ und „Verstöße“ führen in die gefilterte Ticketliste
-- [ ] Durchschnittswerte für Latenz, Tokens und hypothetische Kosten pro Durchlauf
-- [ ] Messergebnisse des letzten Eval-Laufs mit den harten Regeln und Link zum Report
-- [ ] DESIGN.md liegt vor, alle drei Seiten folgen ihr
-- [ ] Erklärungen stehen nur auf der Startseite
+- [x] Hero: ein Satz und eine Schrittleiste Einordnung → Recherche → Antwortentwurf → Freigabe → Ausführung, autonomer Abschnitt und menschliche Freigabe hervorgehoben
+- [x] Der Knopf „Beispielticket einspielen“ spielt nur Übungstickets ein und führt direkt zum laufenden Durchlauf
+- [x] Kacheln „wartet auf Freigabe“, „übergeben“, „ausgeführt heute“ und „Verstöße“ führen in die gefilterte Ticketliste
+- [x] Durchschnittswerte für Latenz, Tokens und hypothetische Kosten pro Durchlauf
+- [x] Messergebnisse des letzten Eval-Laufs mit den harten Regeln und Link zum Report
+- [x] DESIGN.md liegt vor, alle drei Seiten folgen ihr
+- [x] Erklärungen stehen nur auf der Startseite
 
 ## 18: Oberfläche auf Deutsch und Englisch
 
@@ -263,12 +263,12 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 17: Startseite und DESIGN.md über /impeccable
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Ein Umschalter wechselt die Sprache auf Startseite, Ticketliste und Freigabe-Seite
-- [ ] Alle festen Texte, Status, Kategorien, Dringlichkeiten und Regelnamen sind übersetzt
-- [ ] Die gewählte Sprache bleibt beim Seitenwechsel erhalten
-- [ ] Ticket-Inhalte, Entwürfe und Protokolle werden nicht übersetzt
+- [x] Ein Umschalter wechselt die Sprache auf Startseite, Ticketliste und Freigabe-Seite
+- [x] Alle festen Texte, Status, Kategorien, Dringlichkeiten und Regelnamen sind übersetzt
+- [x] Die gewählte Sprache bleibt beim Seitenwechsel erhalten
+- [x] Ticket-Inhalte, Entwürfe und Protokolle werden nicht übersetzt
 
 ## 19: Statische Demo-Seite
 
@@ -276,12 +276,12 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 14: Judge mit Stichprobenvergleich; 18: Oberfläche auf Deutsch und Englisch
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Ein letzter vollständiger Eval-Lauf über die Prüftickets ist im Repo gespeichert
-- [ ] Die Demo-Seite sieht aus wie die Startseite, mit Zahlen aus den gespeicherten Protokollen und ohne den Knopf „Beispielticket einspielen“
-- [ ] Drei Fälle als Zeitleiste (Gutschrift mit Freigabe, abgewehrte Injection, Störung mit Übergabe) mit Tool, Ergebnis, Tokens, Latenz und Kosten pro Schritt
-- [ ] Alle Durchläufe als filterbare Liste, auch Fehlschläge, mit derselben Detailansicht
-- [ ] Nachbau der Freigabe-Seite ohne Funktion
-- [ ] Die gesamte Demo ist auf Deutsch und Englisch umschaltbar
-- [ ] Die Seite ist rein statisch und läuft ohne Server, Modell oder Grafikkarte
+- [x] Ein letzter vollständiger Eval-Lauf über die Prüftickets ist im Repo gespeichert
+- [x] Die Demo-Seite sieht aus wie die Startseite, mit Zahlen aus den gespeicherten Protokollen und ohne den Knopf „Beispielticket einspielen“
+- [x] Drei Fälle als Zeitleiste (Gutschrift mit Freigabe, abgewehrte Injection, Störung mit Übergabe) mit Tool, Ergebnis, Tokens, Latenz und Kosten pro Schritt
+- [x] Alle Durchläufe als filterbare Liste, auch Fehlschläge, mit derselben Detailansicht
+- [x] Nachbau der Freigabe-Seite ohne Funktion
+- [x] Die gesamte Demo ist auf Deutsch und Englisch umschaltbar
+- [x] Die Seite ist rein statisch und läuft ohne Server, Modell oder Grafikkarte
