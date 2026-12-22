@@ -73,7 +73,7 @@ public static class Bewertung
             Kosten: p.Kosten);
     }
 
-    static readonly HashSet<string> NurTicketpflege = ["notiz_anlegen", "kategorie_setzen", "prioritaet_setzen"];
+    public static readonly HashSet<string> NurTicketpflege = ["notiz_anlegen", "kategorie_setzen", "prioritaet_setzen"];
 
     static bool Erfuellt(Schritt s, string quelle)
     {

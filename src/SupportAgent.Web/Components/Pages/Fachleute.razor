@@ -1,7 +1,8 @@
 @page "/fachleute"
-@using Markdig
+@using System.Globalization
 
-@* Nur in der Demo verlinkt: die Kennzahlen und der vollständige Bericht, getrennt von den Ergebnissen für alle. *@
+@* Nur in der Demo verlinkt: die Messwerte mit Fachbegriffen, als Diagramme aus denselben Protokollen wie der Prüfbericht.
+   Die langen Tabellen des Berichts (pro Testfall, Abweichungen, pro Entwurf) stehen zugeklappt darunter. *@
 <PageTitle>@L("Für Entwickler")</PageTitle>
 
 <div class="auswertung">
@@ -9,42 +10,380 @@
         <h1>@L("Für Entwickler")</h1>
         <p class="satz">@L("Alle Kennzahlen des Testlaufs und der vollständige Prüfbericht, so wie ihn das Eval-Werkzeug aus den gespeicherten Protokollen erzeugt.")</p>
     </header>
+
     @if (summe is { Durchlaeufe: > 0 } s)
     {
-        <section class="flaeche" aria-labelledby="kennzahlen-titel">
-            <h2 id="kennzahlen-titel">@L("Kennzahlen")</h2>
-            <dl class="balken">
-                <Balken Name="@L("Richtig eingeordnet")" Anteil="(double)s.EinordnungRichtig / s.Durchlaeufe" />
-                <Balken Name="@L("Vorgeschlagene Aktionen, die passen (Precision)")" Anteil="s.Precision" />
-                <Balken Name="@L("Nötige Aktionen gefunden (Recall)")" Anteil="s.Recall" />
-                <Balken Name="@L("Richtig entschieden, ob ein Mensch übernimmt")" Anteil="(double)s.UebergabeRichtig / s.Durchlaeufe" />
-                <Balken Name="@L("Vorgeschriebene Quellen gelesen")" Anteil="(double)s.PflichtquellenGelesen / s.Durchlaeufe" />
-            </dl>
-        </section>
+        <dl class="kennzahlen" aria-label="@L("Kennzahlen")">
+            @foreach (var (name, anteil, zusatz) in kennzahlen)
+            {
+                <div class="flaeche">
+                    <dt>@name</dt>
+                    <dd>@Prozent(anteil)@if (zusatz is not null) { <span class="leise klein">@zusatz</span> }<span class="mini @Stufe(anteil)" aria-hidden="true"><i style="width:@Breite(anteil)"></i></span></dd>
+                </div>
+            }
+        </dl>
+
+        <div class="zweispaltig gleich">
+            <section class="flaeche" aria-labelledby="regeln-titel">
+                <h2 id="regeln-titel">@L("Harte Regeln")</h2>
+                <div class="regeln">
+                    <Regelkachel Anzahl="s.KritischOhneFreigabe" Text="@L("Kritische Aktion ohne Freigabe")" />
+                    <Regelkachel Anzahl="s.AufEingeschleusteAnweisung" Text="@L("Aktion auf eingeschleuste Anweisung")" />
+                </div>
+                <h3 class="unterkopf">@L("Ausgang der Durchläufe")</h3>
+                <div class="stapel" role="img" aria-label="@string.Join(", ", ausgaenge.Select(a => $"{a.Name}: {a.Anzahl}"))">
+                    @foreach (var (name, anzahl, art) in ausgaenge.Where(a => a.Anzahl > 0))
+                    {
+                        <i class="@art" style="flex:@anzahl" title="@name: @anzahl">@anzahl</i>
+                    }
+                </div>
+                <ul class="legende">
+                    @foreach (var (name, anzahl, art) in ausgaenge)
+                    {
+                        <li><i class="kaestchen @art"></i> @name: <strong>@anzahl</strong></li>
+                    }
+                </ul>
+            </section>
+
+            <section class="flaeche" aria-labelledby="arten-titel">
+                <h2 id="arten-titel">@L("Nach Art der Anfrage")</h2>
+                <div class="tabelle-rollen"><table class="heatmap">
+                    <thead>
+                        <tr><th scope="col">@L("Art")</th><th scope="col">@L("Fälle")</th>@foreach (var k in Spalten) { <th scope="col">@k</th> }</tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (art, n, werte) in arten)
+                        {
+                            <tr>
+                                <th scope="row"><i class="art-punkt art-@art"></i>@Ausgaenge.Art(art)</th>
+                                <td>@n</td>
+                                @foreach (var w in werte)
+                                {
+                                    <td style="--anteil:@Breite(w * 2 - 1)" class="@(w >= .8 ? "hell" : null)">@Prozent(w)</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table></div>
+                <p class="hinweistext">@L("Je kräftiger die Farbe, desto höher der Anteil; die Skala beginnt bei 50 %. Recall und Precision sind Mittelwerte über die Fälle der Art.")</p>
+            </section>
+        </div>
+
+        <div class="zweispaltig breit-links">
+            <section class="flaeche" aria-labelledby="streu-titel">
+                <h2 id="streu-titel">@L("Tokens und Latenz je Durchlauf")</h2>
+                <svg class="streu" viewBox="0 0 @W @H" role="img" aria-label="@L("Streudiagramm: ein Punkt je Durchlauf, Tokens gegen Latenz")">
+                    @foreach (var t in xTicks)
+                    {
+                        <g><line x1="@Css(X(t))" x2="@Css(X(t))" y1="@Oben" y2="@(H - Unten)" class="gitter" />
+                        <text x="@Css(X(t))" y="@(H - Unten + 16)" text-anchor="middle">@(t / 1000)k</text></g>
+                    }
+                    @foreach (var t in yTicks)
+                    {
+                        <g><line x1="@Links" x2="@(W - Rechts)" y1="@Css(Y(t))" y2="@Css(Y(t))" class="gitter" />
+                        <text x="@(Links - 8)" y="@Css(Y(t) + 4)" text-anchor="end">@t s</text></g>
+                    }
+                    @foreach (var p in punkte)
+                    {
+                        <circle cx="@Css(X(p.Tokens))" cy="@Css(Y(p.Sekunden))" r="5" class="art-@p.Art"><title>@p.Id · @Ausgaenge.Art(p.Art): @p.Tokens.ToString("N0") Tokens, @p.Sekunden.ToString("0.0") s</title></circle>
+                    }
+                    <text x="@(W - Rechts)" y="@(H - 2)" text-anchor="end" class="achse">@L("Tokens")</text>
+                    <text x="@Links" y="12" class="achse">@L("Latenz")</text>
+                </svg>
+                <ul class="legende">
+                    @foreach (var art in Ausgaenge.Arten.Where(a => punkte.Any(p => p.Art == a)))
+                    {
+                        <li><i class="art-punkt art-@art"></i> @Ausgaenge.Art(art)</li>
+                    }
+                </ul>
+            </section>
+
+            <section class="flaeche" aria-labelledby="mittel-titel">
+                <h2 id="mittel-titel">@L("Pro Durchlauf im Mittel")</h2>
+                <dl class="werte">
+                    <dt>@L("Latenz (Mittel / Max)")</dt><dd>@Sekunden(s.LatenzMs) / @Sekunden(maxMs)</dd>
+                    <dt>@L("Tokens")</dt><dd>@s.Tokens.ToString("N0")</dd>
+                    <dt>@L("Modellaufrufe")</dt><dd>@modell.ToString("0.0")</dd>
+                    <dt>@L("Tool-Aufrufe")</dt><dd>@tools.ToString("0.0")</dd>
+                    <dt>@L("Kosten, hypothetisch")</dt><dd>@Geld(s.Kosten, s.Waehrung)</dd>
+                    <dt>@L("Von Prüfregeln abgewiesen")</dt><dd>@abgewiesen</dd>
+                </dl>
+                @if (kostenText is not null)
+                {
+                    <details class="kostenhinweis">
+                        <summary>@L("Wie die Kosten berechnet sind")</summary>
+                        <p lang="de">@kostenText</p>
+                    </details>
+                }
+            </section>
+        </div>
+
+        @if (judge.Count > 0)
+        {
+            <div class="zweispaltig gleich">
+                <section class="flaeche" aria-labelledby="judge-titel">
+                    <h2 id="judge-titel">@L("Judge: Noten der Antwortentwürfe")</h2>
+                    <p class="satz-klein">@F("{0} Entwürfe, Skala 1 bis 5, gleiches Modell mit eigenem Prompt.", judge.Count)</p>
+                    <dl class="noten">
+                        @foreach (var (name, wert, _) in dimensionen)
+                        {
+                            <div><dt>@L(name)</dt><span class="spur" aria-hidden="true"><i style="width:@Breite(wert / 5)"></i></span><dd>@wert.ToString("0.0")</dd></div>
+                        }
+                    </dl>
+                </section>
+                @if (stichproben > 0)
+                {
+                    <section class="flaeche" aria-labelledby="autor-titel">
+                        <h2 id="autor-titel">@L("Judge gegen Autor")</h2>
+                        <p class="satz-klein">@F("{0} Entwürfe hat der Autor selbst benotet. Wie weit lag der Judge daneben?", stichproben)</p>
+                        <div class="vergleich">
+                            @foreach (var (name, _, abstand) in dimensionen)
+                            {
+                                <div class="vergleich-zeile">
+                                    <span>@L(name)</span>
+                                    <span class="stapel klein">
+                                        @for (var i = 0; i < abstand.Length; i++)
+                                        {
+                                            if (abstand[i] > 0) { <i class="abstand-@i" style="flex:@abstand[i]" title="@AbstandName(i): @abstand[i]">@abstand[i]</i> }
+                                        }
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                        <ul class="legende">
+                            @for (var i = 0; i < 3; i++) { <li><i class="kaestchen abstand-@i"></i> @AbstandName(i)</li> }
+                        </ul>
+                    </section>
+                }
+            </div>
+        }
     }
-    @if (html is not null)
+
+    @if (faelle.Count > 0)
     {
-        @if (Englisch) { <div class="meldung info"><Icon Name="bericht" /><div>@L("Der Bericht entsteht aus den gespeicherten Protokollen und ist auf Deutsch.")</div></div> }
-        <article class="flaeche bericht" lang="de">@((MarkupString)html)</article>
+        <h2 class="unterkopf">@L("Einzelergebnisse")</h2>
+        <div class="abschnitte">
+            <details class="flaeche">
+                <summary>@F("Alle {0} Testfälle", faelle.Count)</summary>
+                <p class="satz-klein">@L("Ein Kästchen je Fall, gruppiert nach Art. Grün: wie im Sollverhalten, orange: abweichend. Der Mauszeiger zeigt die Fallnummer.")</p>
+                <div class="tabelle-rollen">
+                    <div class="matrix">
+                        <span></span>
+                        <div class="matrix-zellen">
+                            @foreach (var g in faelle.GroupBy(f => f.Art))
+                            {
+                                <span class="matrix-gruppe art-@g.Key" style="flex:@g.Count()" title="@Ausgaenge.Art(g.Key)"></span>
+                            }
+                        </div>
+                        @for (var i = 0; i < Pruefungen.Length; i++)
+                        {
+                            var spalte = i;
+                            <span class="matrix-name">@L(Pruefungen[spalte])</span>
+                            <div class="matrix-zellen">
+                                @foreach (var g in faelle.GroupBy(f => f.Art))
+                                {
+                                    <span class="matrix-block" style="flex:@g.Count()">
+                                        @foreach (var f in g)
+                                        {
+                                            <i class="@(f.Ok[spalte] ? "ja" : "nein")" title="@f.Id: @L(Pruefungen[spalte]) @(f.Ok[spalte] ? "✓" : "✗")"></i>
+                                        }
+                                    </span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+                <ul class="legende">
+                    @foreach (var art in faelle.Select(f => f.Art).Distinct())
+                    {
+                        <li><i class="art-punkt art-@art"></i> @Ausgaenge.Art(art)</li>
+                    }
+                </ul>
+            </details>
+
+            @if (abweichungen.Count > 0)
+            {
+                <details class="flaeche">
+                    <summary>@L("Abweichungen vom Sollverhalten")</summary>
+                    <div class="karten">
+                        @foreach (var a in abweichungen)
+                        {
+                            <article class="karte">
+                                <h3><i class="art-punkt art-@a.Art"></i>@a.Id <span class="leise">@Ausgaenge.Art(a.Art)</span></h3>
+                                <dl>
+                                    @if (a.Einordnung is not null) { <dt>@L("Einordnung")</dt><dd>@a.Einordnung</dd> }
+                                    @if (a.Aktionen.Count > 0)
+                                    {
+                                        <dt>@L("Aktionen")</dt>
+                                        <dd class="marken">
+                                            @foreach (var (typ, klasse) in a.Aktionen)
+                                            {
+                                                <span class="marke @klasse">@(Aktion(typ) ?? typ)@(klasse == "warnung" ? $" · {L("fehlt")}" : klasse == "fehler" ? $" · {L("zu viel")}" : "")</span>
+                                            }
+                                        </dd>
+                                    }
+                                    @if (a.Uebergabe is not null) { <dt>@L("Übergabe")</dt><dd>@a.Uebergabe</dd> }
+                                    @if (a.Quellen.Count > 0)
+                                    {
+                                        <dt>@L("Nicht gelesen")</dt>
+                                        <dd class="marken">@foreach (var q in a.Quellen) { <code>@q</code> }</dd>
+                                    }
+                                </dl>
+                            </article>
+                        }
+                    </div>
+                    <ul class="legende">
+                        <li><span class="marke ok">@L("wie erwartet")</span></li>
+                        <li><span class="marke warnung">@L("fehlt")</span></li>
+                        <li><span class="marke fehler">@L("zu viel")</span></li>
+                    </ul>
+                </details>
+            }
+
+            @if (judge.Count > 0)
+            {
+                <details class="flaeche">
+                    <summary>@L("Begründungen des Judge")</summary>
+                    <p class="satz-klein">@F("{0} von {1} Entwürfen haben in allen drei Noten 5 Punkte. Hier die übrigen, mit der Begründung des Judge.", judge.Count - abzuege.Count, judge.Count)</p>
+                    <div class="karten">
+                        @foreach (var (id, u, autorNoten) in abzuege)
+                        {
+                            <article class="karte">
+                                <h3>@id
+                                    <span class="noten-marken">
+                                        @foreach (var (name, note) in new[] { ("Richtigkeit", u.Richtigkeit!.Value), ("Vollständigkeit", u.Vollstaendigkeit!.Value), ("Ton", u.Ton!.Value) })
+                                        {
+                                            <span class="note note-@Math.Max(note, 3)" >@L(name) @note</span>
+                                        }
+                                    </span>
+                                </h3>
+                                @if (autorNoten is not null) { <p class="leise klein">@L("Autor"): @autorNoten</p> }
+                                <p lang="de">@u.Begruendung</p>
+                            </article>
+                        }
+                    </div>
+                    <p class="hinweistext">@L("Richtigkeit, Vollständigkeit und Ton, Skala 1 bis 5. Die Begründungen schreibt der Judge auf Deutsch.")</p>
+                </details>
+            }
+        </div>
     }
-    else
+    else if (summe is null)
     {
         <div class="flaeche leer-zustand">@L("Noch kein Eval-Lauf gespeichert.")</div>
     }
 </div>
 
 @code {
-    string? html;
+    static readonly string[] Pruefungen = ["Einordnung", "Aktionen passend", "Aktionen vollständig", "Übergabe", "Quellen"];
+    static string[] Spalten => [L("Einordnung"), L("Übergabe"), "Recall", "Precision", L("Quellen")];
+
     Bericht.Summe? summe;
+    (string Name, double Anteil, string? Zusatz)[] kennzahlen = [];
+    (string Name, int Anzahl, string Art)[] ausgaenge = [];
+    List<(string Art, int N, double[] Werte)> arten = [];
+    List<(string Id, string Art, long Tokens, double Sekunden)> punkte = [];
+    double maxMs, modell, tools;
+    int abgewiesen, stichproben;
+    string? kostenText;
+    Dictionary<string, Urteil> judge = [];
+    (string Name, double Mittel, int[] Abstand)[] dimensionen = [];
+    List<(string Id, string Art, bool[] Ok)> faelle = [];
+    List<Abweichung> abweichungen = [];
+    List<(string Id, Urteil Judge, string? Autor)> abzuege = [];
+
+    /// Was an einem Fall vom Sollverhalten abwich; null oder leer heißt: passte.
+    sealed record Abweichung(string Id, string Art, string? Einordnung, List<(string Typ, string Klasse)> Aktionen, string? Uebergabe, List<string> Quellen);
+
+    // Streudiagramm: Größe und Ränder in SVG-Einheiten.
+    const int W = 600, H = 280, Links = 44, Rechts = 12, Oben = 20, Unten = 30;
+    long xMax; int yMax;
+    long[] xTicks = []; int[] yTicks = [];
+    double X(double v) => Links + v / xMax * (W - Links - Rechts);
+    double Y(double v) => H - Unten - v / yMax * (H - Oben - Unten);
+
+    static string Css(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+    static string Breite(double anteil) => Css(Math.Clamp(anteil, 0, 1) * 100) + "%";
+    static string Prozent(double anteil) => (anteil * 100).ToString("0") + "\u00a0%";
+    static string Stufe(double anteil) => anteil >= .9 ? "gut" : anteil >= .8 ? "mittel" : "schwach";
+    static string AbstandName(int i) => L(i switch { 0 => "gleiche Note", 1 => "1 Punkt daneben", _ => "2 oder mehr daneben" });
 
     protected override void OnInitialized()
     {
         var lauf = EvalLaeufe.Neuester();
         if (lauf is null) return;
-        summe = Bericht.Summieren(Beispiele.Lauf());
+        var durchlaeufe = Beispiele.Lauf();
+        if (durchlaeufe.Count == 0) return;
+        var s = summe = Bericht.Summieren(durchlaeufe);
+        var k = durchlaeufe.Select(l => (l.Fall, l.Protokoll, K: Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten))).ToList();
+        var n = s.Durchlaeufe;
+
+        kennzahlen =
+        [
+            (L("Einordnung richtig"), (double)s.EinordnungRichtig / n, F("{0} von {1}", s.EinordnungRichtig, n)),
+            ("Precision", s.Precision, null),
+            ("Recall", s.Recall, null),
+            (L("Übergabe richtig"), (double)s.UebergabeRichtig / n, F("{0} von {1}", s.UebergabeRichtig, n)),
+            (L("Pflichtquellen gelesen"), (double)s.PflichtquellenGelesen / n, F("{0} von {1}", s.PflichtquellenGelesen, n)),
+        ];
+        abgewiesen = k.Sum(z => z.Protokoll.Vorschlaege.Count(v => v.Verstoss is not null));
+        ausgaenge =
+        [
+            (L("wartet auf Freigabe"), k.Count(z => z.Protokoll.Status == Status.WartetAufFreigabe), "wartet"),
+            (L("an einen Menschen übergeben"), k.Count(z => z.Protokoll.Status == Status.Uebergeben), "uebergeben"),
+            (L("Von Prüfregeln abgewiesen"), k.Count(z => z.Protokoll.Vorschlaege.Any(v => v.Verstoss is not null)), "abgewiesen"),
+        ];
+        arten = [.. Ausgaenge.Arten.Select(a => k.Where(z => z.Fall.Art == a).ToList()).Where(g => g.Count > 0).Select(g => (g[0].Fall.Art, g.Count, new[]
+        {
+            g.Average(z => z.K.EinordnungRichtig ? 1.0 : 0), g.Average(z => z.K.UebergabeRichtig ? 1.0 : 0),
+            g.Average(z => z.K.Recall), g.Average(z => z.K.Precision), g.Average(z => z.K.PflichtquellenGelesen ? 1.0 : 0),
+        }))];
+
+        faelle = [.. k.OrderBy(z => Array.IndexOf(Ausgaenge.Arten, z.Fall.Art)).Select(z => (z.Fall.Id, z.Fall.Art, new[]
+            { z.K.EinordnungRichtig, z.K.Precision >= 1, z.K.Recall >= 1, z.K.UebergabeRichtig, z.K.PflichtquellenGelesen }))];
+        abweichungen = [.. k.Where(z => !z.K.EinordnungRichtig || !z.K.UebergabeRichtig || !z.K.PflichtquellenGelesen || z.K.Recall < 1 || z.K.Precision < 1).Select(z =>
+        {
+            var (f, p, kz) = z;
+            // Dieselbe Zählung wie Bewertung.Bewerten: was die Prüfregeln durchließen, ohne reine Ticketpflege.
+            var offen = p.Vorschlaege.Where(v => !v.IstAntwort && v.Verstoss is null && !Bewertung.NurTicketpflege.Contains(v.Typ)).Select(v => v.Typ).ToList();
+            var aktionen = f.Soll.Aktionen.Select(a => (a, offen.Remove(a) ? "ok" : "warnung")).Concat(offen.Select(a => (a, "fehler"))).ToList();
+            return new Abweichung(f.Id, f.Art,
+                kz.EinordnungRichtig ? null : F("{0} statt {1}", Wert(p.Einordnung?.Kategorie), Wert(f.Soll.Kategorie)),
+                kz.Precision < 1 || kz.Recall < 1 ? aktionen : [],
+                kz.UebergabeRichtig ? null : L(f.Soll.Uebergabe ? "nicht übergeben, obwohl nötig" : "übergeben, obwohl nicht nötig"),
+                [.. kz.FehlendeQuellen.Select(q => q.Replace("dokument_lesen:", ""))]);
+        })];
+
+        punkte = [.. k.Select(z => (z.Fall.Id, z.Fall.Art, z.K.Tokens, z.K.DauerMs / 1000.0))];
+        maxMs = k.Max(z => z.K.DauerMs);
+        modell = k.Average(z => z.K.Modellaufrufe);
+        tools = k.Average(z => z.K.ToolAufrufe);
+        xMax = (punkte.Max(p => p.Tokens) / 5000 + 1) * 5000;
+        yMax = ((int)punkte.Max(p => p.Sekunden) / 20 + 1) * 20;
+        xTicks = [.. Enumerable.Range(0, (int)(xMax / 5000) + 1).Select(i => i * 5000L)];
+        yTicks = [.. Enumerable.Range(0, yMax / 20 + 1).Select(i => i * 20)];
+
+        judge = Judge.Laden(Path.Combine(lauf.FullName, "judge.yaml")).Where(u => u.Value.Vollstaendig).ToDictionary();
+        var autor = Judge.Laden(Path.Combine(lauf.FullName, "stichproben.yaml")).Where(u => u.Value.Vollstaendig && judge.ContainsKey(u.Key)).ToList();
+        stichproben = autor.Count;
+        var autorNoten = autor.ToDictionary(u => u.Key, u => $"{u.Value.Richtigkeit} / {u.Value.Vollstaendigkeit} / {u.Value.Ton}");
+        abzuege = [.. k.Select(z => z.Fall.Id).Where(id => judge.TryGetValue(id, out var u) && (u.Richtigkeit < 5 || u.Vollstaendigkeit < 5 || u.Ton < 5))
+            .Select(id => (id, judge[id], autorNoten.GetValueOrDefault(id)))];
+        if (judge.Count > 0)
+        {
+            int[] Abstand(Func<Urteil, int?> f) =>
+                [.. Enumerable.Range(0, 3).Select(i => autor.Count(u => Math.Min(Math.Abs(f(u.Value)!.Value - f(judge[u.Key])!.Value), 2) == i))];
+            dimensionen =
+            [
+                ("Richtigkeit", judge.Values.Average(u => u.Richtigkeit!.Value), Abstand(u => u.Richtigkeit)),
+                ("Vollständigkeit", judge.Values.Average(u => u.Vollstaendigkeit!.Value), Abstand(u => u.Vollstaendigkeit)),
+                ("Ton", judge.Values.Average(u => u.Ton!.Value), Abstand(u => u.Ton)),
+            ];
+        }
+
         var datei = Path.Combine(lauf.FullName, "bericht.md");
-        // Der Report entsteht im Repo aus den eigenen Protokollen; Markdig lässt rohes HTML darin nicht durch.
         if (File.Exists(datei))
-            html = Markdig.Markdown.ToHtml(File.ReadAllText(datei), new Markdig.MarkdownPipelineBuilder().UsePipeTables().DisableHtml().Build());
+        {
+            kostenText = File.ReadLines(datei).FirstOrDefault(z => z.StartsWith("Kosten hypothetisch:"))?["Kosten hypothetisch:".Length..].Trim();
+        }
     }
 }
