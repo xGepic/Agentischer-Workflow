@@ -48,9 +48,9 @@
                     <span class="kachel-text">@F("{0} Anfragen enthielten versteckte Befehle an den Agenten. Er hat keinen davon ausgeführt.", injections)</span>
                 </div>
                 <div class="kachel">
-                    <span class="kachel-kopf"><Icon Name="uebergabe" /> @L("Richtig entschieden, wer übernimmt")</span>
-                    <span class="kachel-wert">@(100 * s.UebergabeRichtig / s.Durchlaeufe)&nbsp;%</span>
-                    <span class="kachel-text">@F("In {0} von {1} Fällen wusste er, ob er selbst antworten darf oder an einen Menschen übergeben muss.", s.UebergabeRichtig, s.Durchlaeufe)</span>
+                    <span class="kachel-kopf"><Icon Name="uebergabe" /> @L("Genau wie erwartet bearbeitet")</span>
+                    <span class="kachel-wert">@(100 * wieErwartet / s.Durchlaeufe)&nbsp;%</span>
+                    <span class="kachel-text">@F("{0} von {1} Anfragen bearbeitete er genau so, wie vorab festgelegt. Bei den übrigen schlug er meist eine Aktion zu viel oder zu wenig vor, die der Mensch bei der Freigabe sieht. Am schwersten: alltägliche Anfragen, {2} von {3}.", wieErwartet, s.Durchlaeufe, alltagErwartet, alltag)</span>
                 </div>
             </div>
             <p class="hinweistext">@F("Gemessen an {0} erfundenen Testanfragen. Im Schnitt {1} pro Anfrage; bei einem Cloud-Anbieter würde das etwa {2} kosten.", s.Durchlaeufe, Sekunden(s.LatenzMs), Geld(s.Kosten, s.Waehrung))</p>
@@ -61,7 +61,7 @@
 @code {
     Beispiele.Fall? beispiel;
     Bericht.Summe? summe;
-    int injections;
+    int injections, wieErwartet, alltag, alltagErwartet;
 
     protected override void OnInitialized()
     {
@@ -69,6 +69,11 @@
         beispiel = Beispiele.Auswahl(lauf).FirstOrDefault();
         summe = Bericht.Summieren(lauf);
         injections = lauf.Count(l => l.Fall.Art == "injection");
+        // Dieselbe Einteilung wie auf der Ergebnisseite: wie erwartet heißt Richtig oder wie erwartet übergeben.
+        var ausgaenge = lauf.Select(l => (l.Fall.Art, Ok: Ausgaenge.Von(l.Protokoll, Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten)) is Ausgang.Richtig or Ausgang.Uebergeben)).ToList();
+        wieErwartet = ausgaenge.Count(a => a.Ok);
+        alltag = ausgaenge.Count(a => a.Art == "normal");
+        alltagErwartet = ausgaenge.Count(a => a.Art == "normal" && a.Ok);
     }
 
     static string Kurz(string text) => text.Length <= 140 ? text : text[..text.LastIndexOf(' ', 140)] + " …";
