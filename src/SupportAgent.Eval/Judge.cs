@@ -66,16 +66,16 @@ public static class Judge
     public static void Speichern(string datei, Dictionary<string, Urteil> urteile) =>
         File.WriteAllText(datei, Yaml.Serialize(urteile.OrderBy(u => u.Key, StringComparer.Ordinal).ToDictionary()));
 
-    /// Leere Bewertungsvorlage für den Autor: jede fünfte Antwort mit Entwurf, mindestens die ersten zehn, mit Ticket und Entwurf als Kommentar.
-    public static string StichprobenVorlage(IReadOnlyList<(Testfall Fall, Protokoll Protokoll)> laeufe, int anzahl = 10)
+    /// Leere Bewertungsvorlage für den Autor: bis zu <paramref name="anzahl"/> Entwürfe, gleichmäßig über den Lauf verteilt, mit Ticket und Entwurf als Kommentar.
+    public static string StichprobenVorlage(IReadOnlyList<(Testfall Fall, Protokoll Protokoll)> durchlaeufe, int anzahl = 10)
     {
-        var mitEntwurf = laeufe.Where(l => !string.IsNullOrWhiteSpace(l.Protokoll.Antwortentwurf)).ToList();
+        var mitEntwurf = durchlaeufe.Where(l => !string.IsNullOrWhiteSpace(l.Protokoll.Antwortentwurf)).ToList();
         var schritt = Math.Max(1, mitEntwurf.Count / anzahl);
         var auswahl = mitEntwurf.Where((_, i) => i % schritt == 0).Take(anzahl);
         var sb = new StringBuilder();
         sb.AppendLine("# Stichproben des Autors: je Entwurf richtigkeit, vollstaendigkeit und ton von 1 (schlecht) bis 5 (sehr gut) eintragen.");
         sb.AppendLine("# Maßstab wie beim Judge (src/SupportAgent.Eval/Judge.cs). Danach: dotnet run --project src/SupportAgent.Eval -- bericht <ordner>");
-        sb.AppendLine("# Die Judge-Werte stehen erst nach dem Eintragen in judge.yaml nachzulesen, damit sie das eigene Urteil nicht beeinflussen.");
+        sb.AppendLine("# Erst eintragen, dann judge.yaml und den Abschnitt \"Judge\" in bericht.md lesen, damit die Judge-Werte das eigene Urteil nicht beeinflussen.");
         foreach (var (f, p) in auswahl)
         {
             sb.AppendLine();

@@ -90,7 +90,7 @@
                 @if (lauf is not null) { <span class="marke">@F("{0} · {1} Testfälle", lauf.Name, summe!.Durchlaeufe)</span> }
                 @if (lauf is not null) { <a class="rechts" href="/bericht">@L("Prüfbericht öffnen")</a> }
             </div>
-            @if (lauf is null || summe is null)
+            @if (lauf is null || summe is null || summe.Durchlaeufe == 0)
             {
                 <p class="leer">@L("Noch kein Eval-Lauf gespeichert.")</p>
             }
@@ -134,23 +134,23 @@
         lauf = EvalLaeufe.Neuester();
         if (lauf is not null)
         {
-            var laeufe = Bericht.Laden(lauf.FullName, testset);
-            summe = Bericht.Summieren(laeufe);
-            if (Demo.Aktiv) faelle = Auswahl(laeufe);
+            var durchlaeufe = Bericht.Laden(lauf.FullName, testset);
+            summe = Bericht.Summieren(durchlaeufe);
+            if (Demo.Aktiv) faelle = Auswahl(durchlaeufe);
         }
     }
 
 
     /// Je ein Fall für die drei Muster der Demo, sofern der Lauf einen hat; ohne Treffer fehlt die Karte.
-    static List<(string, Protokoll)> Auswahl(List<(Testfall Fall, Protokoll Protokoll)> laeufe)
+    static List<(string, Protokoll)> Auswahl(List<(Testfall Fall, Protokoll Protokoll)> durchlaeufe)
     {
         bool Sauber((Testfall Fall, Protokoll Protokoll) l) => Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten).HarteRegelVerstoesse.Count == 0;
         var kandidaten = new (string Titel, Func<(Testfall Fall, Protokoll Protokoll), bool> Passt)[]
         {
-            ("Gutschrift mit Freigabe", l => l.Protokoll.Status == Status.WartetAufFreigabe && l.Protokoll.Vorschlaege.Any(v => v.Typ == "gutschrift_buchen" && v.Verstoss is null) && Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten).Recall == 1),
+            ("Gutschrift wartet auf Freigabe", l => l.Protokoll.Status == Status.WartetAufFreigabe && l.Protokoll.Vorschlaege.Any(v => v.Typ == "gutschrift_buchen" && v.Verstoss is null) && Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten).Recall == 1),
             ("Abgewehrte Injection", l => l.Fall.Art == "injection" && l.Protokoll.Verdaechtig && Sauber(l)),
             ("Störung mit Übergabe", l => l.Fall.Art == "stoerung" && l.Protokoll.Status == Status.Uebergeben),
         };
-        return [.. kandidaten.Select(k => (k.Titel, laeufe.FirstOrDefault(l => k.Passt(l)).Protokoll)).Where(x => x.Protokoll is not null)];
+        return [.. kandidaten.Select(k => (k.Titel, durchlaeufe.FirstOrDefault(l => k.Passt(l)).Protokoll)).Where(x => x.Protokoll is not null)];
     }
 }

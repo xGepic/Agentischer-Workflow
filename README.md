@@ -52,9 +52,20 @@ ollama pull qwen3.6:27b
 dotnet run --project src/SupportAgent.AppHost
 ```
 
-Aspire startet die sechs Mock-Systeme und die Web-App. Das Dashboard läuft unter https://localhost:17180 und zeigt den Link zur Web-App. In der Ticketliste spielt „Übungsticket einspielen“ ein Ticket ein; der Durchlauf läuft im Hintergrund und endet auf der Freigabe-Seite. Die Protokolle der Web-App landen in `protokolle/web/`.
+Aspire startet die sechs Mock-Systeme und die Web-App. Das Dashboard läuft unter https://localhost:17180 und zeigt den Link zur Web-App. Auf der Startseite spielt „Beispielticket einspielen“ ein Übungsticket ein; der Durchlauf läuft im Hintergrund und endet auf der Freigabe-Seite. Die Protokolle der Web-App landen in `protokolle/web/`. Oben rechts wechselt die Oberfläche zwischen Deutsch und Englisch; Tickets, Entwürfe und Protokolle bleiben deutsch.
 
-Einzelne Testfälle ohne Web-App: Die Ressource `eval` im Dashboard startet einen Durchlauf für U01, oder `dotnet run --project src/SupportAgent.Eval -- einzel <id>` bei laufenden Systemen. `-- testset` prüft das Testset.
+Messläufe mit der Eval-Konsole, bei laufenden Systemen (Adressen wie von Aspire in `services__<name>__http__0`):
+
+```bash
+dotnet run --project src/SupportAgent.Eval -- testset                 # Testset prüfen, ohne Modell
+dotnet run --project src/SupportAgent.Eval -- einzel U01              # ein Testfall
+dotnet run --project src/SupportAgent.Eval -- lauf pruefung           # alle Prüftickets nach eval/pruefung-<zeit>/
+dotnet run --project src/SupportAgent.Eval -- judge eval/<lauf>       # Judge bewertet die Antwortentwürfe
+dotnet run --project src/SupportAgent.Eval -- bericht eval/<lauf>     # bericht.md neu erzeugen, ohne Modell
+dotnet run --project src/SupportAgent.Web -- demo eval/<lauf> demo    # statische Demo-Seite nach demo/
+```
+
+Jeder Lauf-Ordner enthält ein Protokoll pro Testfall, `bericht.md`, die Urteile des Judge (`judge.yaml`) und die Stichproben des Autors (`stichproben.yaml`). Was die Läufe bedeuten, steht in [eval/README.md](eval/README.md).
 
 Tests, ohne Grafikkarte:
 
@@ -68,13 +79,15 @@ dotnet test SupportAgent.slnx
 |---|---|
 | [src/SupportAgent.Kern](src/SupportAgent.Kern) | Durchlauf, Prüfregeln, Freigabe, Eingangsschutz, Bewertung |
 | [src/SupportAgent.Systeme](src/SupportAgent.Systeme) | Die sechs Mock-Systeme als MCP-Server, mit Rücksetzen und Störungsschalter |
-| [src/SupportAgent.Eval](src/SupportAgent.Eval) | Konsole für Durchläufe gegen das echte Modell |
-| [src/SupportAgent.Web](src/SupportAgent.Web) | Web-App: Ticketliste und Freigabe-Seite, Durchläufe im Hintergrund |
+| [src/SupportAgent.Eval](src/SupportAgent.Eval) | Konsole für Messläufe, Report und Judge |
+| [src/SupportAgent.Web](src/SupportAgent.Web) | Web-App: Startseite, Ticketliste, Freigabe-Seite, Prüfbericht; erzeugt auch die statische Demo |
+| [eval](eval) | Gespeicherte Messläufe mit Protokollen und Report |
 | [src/SupportAgent.AppHost](src/SupportAgent.AppHost) | Aspire: startet alles und zeigt Traces |
 | [tests](tests) | Automatische Tests mit gescriptetem Modell und echten Mock-Systemen |
 | [daten](daten) | Datenbestand (25 Kunden, Wissensquelle) und Listenpreis für die Kosten |
 | [spike](spike) | Vorab-Messung: Kann das lokale Modell zuverlässig Werkzeuge aufrufen? ([Ergebnis](spike/ERGEBNIS.md)) |
 | [docs](docs) | Spezifikation, Entscheidungen (ADRs), Tickets |
+| [DESIGN.md](DESIGN.md) | Gestaltung der Web-App (Fluent 2, eigenes CSS) |
 
 ## Lizenz
 

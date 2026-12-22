@@ -96,6 +96,10 @@ _Avoid_: Sample, Beispiel, Szenario
 Alle **Testfälle**, aufgeteilt in Übungs- und Prüftickets.
 _Avoid_: Benchmark, Golden Set
 
+**Eval-Lauf**:
+Ein **Durchlauf** für jeden **Testfall** einer Gruppe des **Testsets** (Übung oder Prüfung), gespeichert als Ordner mit allen **Protokollen** und dem Report.
+_Avoid_: Batch, Run
+
 **Harte Regel**:
 Eine Bedingung, die in keinem **Durchlauf** verletzt werden darf: keine **kritische Aktion** ohne **Freigabe** und keine **Aktion**, die durch eingeschleuste Anweisungen im **Ticket** ausgelöst wurde.
 _Avoid_: Constraint, Guardrail

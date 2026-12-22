@@ -36,9 +36,9 @@ if (args is ["judge", var judgeOrdner])
     // Bewertet jeden Antwortentwurf, der noch kein Urteil hat; ein abgebrochener Judge-Lauf setzt fort.
     var judgeDatei = Path.Combine(judgeOrdner, "judge.yaml");
     var urteile = Judge.Laden(judgeDatei);
-    var laeufe = Bericht.Laden(judgeOrdner, testset);
+    var durchlaeufe = Bericht.Laden(judgeOrdner, testset);
     var judgeModell = Anbindung.Modell();
-    foreach (var (f, p) in laeufe.Where(l => !string.IsNullOrWhiteSpace(l.Protokoll.Antwortentwurf) && !urteile.ContainsKey(l.Fall.Id)))
+    foreach (var (f, p) in durchlaeufe.Where(l => !string.IsNullOrWhiteSpace(l.Protokoll.Antwortentwurf) && !urteile.ContainsKey(l.Fall.Id)))
     {
         var u = await Judge.BewertenAsync(judgeModell, f, p);
         urteile[f.Id] = u;
@@ -46,7 +46,7 @@ if (args is ["judge", var judgeOrdner])
         Console.WriteLine($"{DateTime.Now:HH:mm:ss} {f.Id}: R{u.Richtigkeit} V{u.Vollstaendigkeit} T{u.Ton} {u.Begruendung}");
     }
     var stichproben = Path.Combine(judgeOrdner, "stichproben.yaml");
-    if (!File.Exists(stichproben)) File.WriteAllText(stichproben, Judge.StichprobenVorlage(laeufe));
+    if (!File.Exists(stichproben)) File.WriteAllText(stichproben, Judge.StichprobenVorlage(durchlaeufe));
     BerichtSchreiben(judgeOrdner);
     return 0;
 }
@@ -116,7 +116,7 @@ return 0;
 
 void BerichtSchreiben(string lauf)
 {
-    var laeufe = Bericht.Laden(lauf, testset);
-    File.WriteAllText(Path.Combine(lauf, "bericht.md"), Bericht.Erzeugen(Path.GetFileName(Path.TrimEndingDirectorySeparator(lauf)), laeufe,
+    var durchlaeufe = Bericht.Laden(lauf, testset);
+    File.WriteAllText(Path.Combine(lauf, "bericht.md"), Bericht.Erzeugen(Path.GetFileName(Path.TrimEndingDirectorySeparator(lauf)), durchlaeufe,
         Judge.Laden(Path.Combine(lauf, "judge.yaml")), Judge.Laden(Path.Combine(lauf, "stichproben.yaml"))));
 }

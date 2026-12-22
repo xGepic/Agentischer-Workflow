@@ -135,7 +135,7 @@ Alles läuft lokal mit Ollama und einer Grafikkarte (ADR 0003). Die Website zeig
   - Modell und Systeme kommen von außen herein (`IChatClient` und die MCP-Clients). So läuft der Kern in Web-App, Eval-Konsole und Tests gleich.
 - **Mock-Systeme, je ein MCP-Server:** Ticketsystem, CRM, Abrechnung, Produkt-Admin, E-Mail-Ausgang, Wissensquelle. Jeder hat einen Rücksetz-Befehl und einen Störungsschalter (Ausfall für eine bestimmte Zahl von Aufrufen oder dauerhaft).
 - **Web-App:** Blazor mit statischem SSR und Formularen, ohne Komponentenbibliothek, eigenes CSS im Fluent-2-Stil. Seiten: Startseite, Ticketliste, Freigabe-Seite. Durchläufe laufen in einem Hintergrunddienst mit einer Warteschlange im Speicher. Die Oberfläche ist zweisprachig (Deutsch und Englisch). Tickets, Entwürfe und Protokolle bleiben auf Deutsch.
-- **Eval-Konsole:** spielt das Testset nacheinander durch, stoppt jeden Durchlauf an der Freigabe, ruft den Judge auf, schreibt die Protokolle ins Repo und erzeugt Report und Demo-Seite.
+- **Eval-Konsole:** spielt das Testset nacheinander durch, stoppt jeden Durchlauf an der Freigabe, schreibt die Protokolle ins Repo, ruft auf eigenen Befehl den Judge auf und erzeugt den Report. Die Demo-Seite erzeugt die Web-App selbst (Befehl `demo`): Sie startet ohne Modell auf den gespeicherten Protokollen und speichert ihre eigenen Seiten statisch ab, damit die Demo genau wie die Startseite aussieht.
 - **Bewertung:** eine reine Funktion von Protokoll und Sollverhalten zu Kennzahlen, getrennt vom Judge.
 
 ### Durchlauf

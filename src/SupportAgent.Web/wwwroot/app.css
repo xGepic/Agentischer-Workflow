@@ -137,11 +137,11 @@ button, select, textarea, input { font: inherit; color: inherit; }
     font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
     transition: background-color .1s, border-color .1s;
 }
-.knopf:hover { background: var(--flaeche-2); border-color: #c7c7c7; color: var(--text); }
+.knopf:hover { background: var(--flaeche-2); border-color: var(--strich-stark); color: var(--text); }
 .knopf.primaer { background: var(--brand-80); border-color: transparent; color: var(--text-invers); }
 .knopf.primaer:hover { background: var(--brand-hover); }
 .knopf.primaer:active { background: var(--brand-pressed); }
-.knopf:disabled { background: var(--flaeche-3); color: #bdbdbd; border-color: var(--strich); cursor: not-allowed; }
+.knopf:disabled { background: var(--flaeche-3); color: var(--text-3); border-color: var(--strich); cursor: not-allowed; }
 select, textarea {
     border: 1px solid var(--strich-stark); border-bottom-color: #616161; border-radius: var(--radius);
     background: var(--flaeche); padding: 0 8px;
@@ -432,13 +432,13 @@ textarea { field-sizing: content; min-height: 12lh; }
 .sprachwahl a[aria-current] { background: var(--text-invers); color: var(--brand-20); }
 .sprachwahl a:focus-visible { outline-color: var(--text-invers); outline-offset: -2px; }
 
-/* ── Verlauf (Zeitleiste eines Durchlaufs) ───────────────── */
-.verlauf { margin-top: 16px; padding: 0; }
-.verlauf summary { display: flex; align-items: baseline; gap: 12px; padding: 16px 20px; cursor: pointer; list-style: none; }
-.verlauf summary::-webkit-details-marker { display: none; }
-.verlauf summary::before { content: ""; width: 8px; height: 8px; border-right: 1.5px solid var(--text-2); border-bottom: 1.5px solid var(--text-2); transform: rotate(-45deg); transition: transform .15s var(--kurve); align-self: center; }
-.verlauf[open] summary::before { transform: rotate(45deg); }
-.verlauf summary h2 { margin: 0; }
+/* ── Protokollansicht (Zeitleiste eines Durchlaufs) ───────────────── */
+.protokollansicht { margin-top: 16px; padding: 0; }
+.protokollansicht summary { display: flex; align-items: baseline; gap: 12px; padding: 16px 20px; cursor: pointer; list-style: none; }
+.protokollansicht summary::-webkit-details-marker { display: none; }
+.protokollansicht summary::before { content: ""; width: 8px; height: 8px; border-right: 1.5px solid var(--text-2); border-bottom: 1.5px solid var(--text-2); transform: rotate(-45deg); transition: transform .15s var(--kurve); align-self: center; }
+.protokollansicht[open] summary::before { transform: rotate(45deg); }
+.protokollansicht summary h2 { margin: 0; }
 .zeitleiste { list-style: none; margin: 0; padding: 0 20px 16px; }
 .schritt-zeile { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; border-top: 1px solid var(--strich); position: relative; }
 .schritt-zeile .art { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--flaeche-3); color: var(--text-2); }

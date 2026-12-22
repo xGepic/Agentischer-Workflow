@@ -1,6 +1,6 @@
 @* Alle Schritte eines Durchlaufs als Zeitleiste: Modell, Tool, Prüfung, Ausführung, mit Tokens, Latenz und Kosten. *@
-<details class="flaeche verlauf" id="verlauf" open="@Offen">
-    <summary><h2>@L("Verlauf")</h2> <span class="leise klein">@F("{0} Schritte", Protokoll.Schritte.Count)</span></summary>
+<details class="flaeche protokollansicht" id="protokoll" open="@Offen">
+    <summary><h2>@L("Protokoll")</h2> <span class="leise klein">@F("{0} Schritte", Protokoll.Schritte.Count)</span></summary>
     <ol class="zeitleiste">
         @{ long zeit = 0; }
         @foreach (var s in Protokoll.Schritte)
@@ -18,7 +18,7 @@
                 <dl class="mass">
                     @if (s.TokensEin + s.TokensAus > 0) { <div><dt>@L("Tokens")</dt><dd>@((s.TokensEin + s.TokensAus).ToString("N0"))</dd></div> }
                     @if (s.DauerMs > 0) { <div><dt>@L("Latenz")</dt><dd>@Sekunden(s.DauerMs)</dd></div> }
-                    @if (s.Kosten > 0) { <div><dt>@L("Kosten")</dt><dd>@Geld(s.Kosten, Protokoll.Preis?.Waehrung)</dd></div> }
+                    @if (s.Kosten > 0) { <div><dt>@L("Kosten, hypothetisch")</dt><dd>@Geld(s.Kosten, Protokoll.Preis?.Waehrung)</dd></div> }
                 </dl>
             </li>
         }

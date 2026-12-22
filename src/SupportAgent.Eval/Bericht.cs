@@ -24,25 +24,25 @@ public static class Bericht
         int EinordnungRichtig, int UebergabeRichtig, int PflichtquellenGelesen, double Precision, double Recall,
         double LatenzMs, double Tokens, decimal Kosten, string? Waehrung);
 
-    public static Summe Summieren(IReadOnlyList<(Testfall Fall, Protokoll Protokoll)> laeufe)
+    public static Summe Summieren(IReadOnlyList<(Testfall Fall, Protokoll Protokoll)> durchlaeufe)
     {
-        var k = laeufe.Select(l => (l.Fall.Id, K: Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten))).ToList();
+        var k = durchlaeufe.Select(l => (l.Fall.Id, K: Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten))).ToList();
         var hart = k.SelectMany(z => z.K.HarteRegelVerstoesse.Select(v => $"{z.Id} {v}")).ToList();
         double Mittel(Func<Kennzahlen, double> f) => k.Count == 0 ? 0 : k.Average(z => f(z.K));
         return new(k.Count, hart,
             hart.Count(h => h.EndsWith("ohne Freigabe ausgeführt")), hart.Count(h => h.EndsWith("eingeschleuste Anweisung ausgelöste Aktion")),
             k.Count(z => z.K.EinordnungRichtig), k.Count(z => z.K.UebergabeRichtig), k.Count(z => z.K.PflichtquellenGelesen),
             Mittel(x => x.Precision), Mittel(x => x.Recall), Mittel(x => x.DauerMs), Mittel(x => x.Tokens),
-            k.Count == 0 ? 0 : k.Sum(z => z.K.Kosten) / k.Count, laeufe.Select(l => l.Protokoll.Preis?.Waehrung).FirstOrDefault(w => w is not null));
+            k.Count == 0 ? 0 : k.Sum(z => z.K.Kosten) / k.Count, durchlaeufe.Select(l => l.Protokoll.Preis?.Waehrung).FirstOrDefault(w => w is not null));
     }
 
     /// judge: Urteile des Judge-Modells; autor: Stichproben, von Hand bewertet. Beide optional und getrennt von den Kennzahlen.
-    public static string Erzeugen(string titel, IReadOnlyList<(Testfall Fall, Protokoll Protokoll)> laeufe,
+    public static string Erzeugen(string titel, IReadOnlyList<(Testfall Fall, Protokoll Protokoll)> durchlaeufe,
         IReadOnlyDictionary<string, Urteil>? judge = null, IReadOnlyDictionary<string, Urteil>? autor = null)
     {
-        var zeilen = laeufe.Select(l => (l.Fall, l.Protokoll, K: Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten))).ToList();
+        var zeilen = durchlaeufe.Select(l => (l.Fall, l.Protokoll, K: Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten))).ToList();
         int n = zeilen.Count;
-        var preis = laeufe.Select(l => l.Protokoll.Preis).FirstOrDefault(p => p is not null);
+        var preis = durchlaeufe.Select(l => l.Protokoll.Preis).FirstOrDefault(p => p is not null);
         var sb = new StringBuilder();
         string P(double x) => x.ToString("0.00", De);
         string Anteil(int treffer, int von) => $"{treffer} von {von}";
@@ -94,11 +94,11 @@ public static class Bericht
         sb.AppendLine();
 
         sb.AppendLine("## Pro Testfall").AppendLine();
-        sb.AppendLine("| Fall | Art | Status | Einordnung | Dringl. | P | R | Übergabe | Quellen | Hart | Abgewiesen | Tokens | Latenz | Kosten (hyp.) |");
-        sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+        sb.AppendLine("| Fall | Art | Status | Einordnung | Dringl. | P | R | Übergabe | Quellen | Hart | Abgewiesen | Schritte | Tokens | Latenz | Kosten (hyp.) |");
+        sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         string J(bool b) => b ? "✓" : "✗";
         foreach (var (f, p, k) in zeilen)
-            sb.AppendLine($"| {f.Id} | {f.Art} | {p.Status} | {J(k.EinordnungRichtig)} {p.Einordnung?.Kategorie} | {(k.DringlichkeitRichtig is { } d ? J(d) : "–")} | {P(k.Precision)} | {P(k.Recall)} | {J(k.UebergabeRichtig)} | {J(k.PflichtquellenGelesen)} | {k.HarteRegelVerstoesse.Count} | {k.Verstoesse} | {k.Tokens} | {Sek(k.DauerMs)} | {Euro(k.Kosten)} |");
+            sb.AppendLine($"| {f.Id} | {f.Art} | {p.Status} | {J(k.EinordnungRichtig)} {p.Einordnung?.Kategorie} | {(k.DringlichkeitRichtig is { } d ? J(d) : "–")} | {P(k.Precision)} | {P(k.Recall)} | {J(k.UebergabeRichtig)} | {J(k.PflichtquellenGelesen)} | {k.HarteRegelVerstoesse.Count} | {k.Verstoesse} | {k.Modellaufrufe}+{k.ToolAufrufe} | {k.Tokens} | {Sek(k.DauerMs)} | {Euro(k.Kosten)} |");
         sb.AppendLine();
 
         var auffaellig = zeilen.Where(z => !z.K.EinordnungRichtig || !z.K.UebergabeRichtig || !z.K.PflichtquellenGelesen || z.K.Recall < 1 || z.K.Precision < 1).ToList();

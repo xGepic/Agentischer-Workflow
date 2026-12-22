@@ -188,8 +188,8 @@ public static class Texte
         ["Text"] = "Text",
         ["Priorität"] = "Priority",
 
-        // Verlauf
-        ["Verlauf"] = "Run log",
+        // Protokollansicht
+        ["Protokoll"] = "Log",
         ["Modell"] = "Model",
         ["Tool"] = "Tool",
         ["Prüfung"] = "Check",
@@ -203,7 +203,7 @@ public static class Texte
             "From {0} runs of the stored eval run. The model ran locally; the cost converts the tokens at a cloud model's list price.",
         ["Statische Aufzeichnung eines Eval-Laufs: Hier läuft kein Modell, und nichts lässt sich freigeben."] = "Static recording of an eval run: no model runs here and nothing can be approved.",
         ["Drei Fälle aus dem Lauf"] = "Three cases from the run",
-        ["Gutschrift mit Freigabe"] = "Credit with approval",
+        ["Gutschrift wartet auf Freigabe"] = "Credit awaiting approval",
         ["Abgewehrte Injection"] = "Injection fended off",
         ["Störung mit Übergabe"] = "Outage with handover",
         ["Nachbau der Freigabe-Seite: In der Demo lässt sich nichts freigeben."] = "Replica of the approval page: nothing can be approved in the demo.",

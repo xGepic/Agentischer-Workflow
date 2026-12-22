@@ -272,7 +272,7 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 ## 19: Statische Demo-Seite
 
-**Was gebaut wird:** Die Demo-Seite für die Portfolio-Website. Sie ist die Startseite als statische Aufzeichnung, erzeugt von der Eval-Konsole aus den gespeicherten Protokollen eines letzten vollständigen Eval-Laufs, ohne Knopf und ohne Installation. Dazu kommen drei ausgewählte Fälle als Zeitleiste, eine filterbare Liste aller Durchläufe mit derselben Detailansicht und ein nicht bedienbarer Nachbau der Freigabe-Seite. Die Demo ist wie die Website zweisprachig (Deutsch und Englisch).
+**Was gebaut wird:** Die Demo-Seite für die Portfolio-Website. Sie ist die Startseite als statische Aufzeichnung, erzeugt aus den gespeicherten Protokollen (umgesetzt als Befehl `demo` der Web-App statt der Eval-Konsole, siehe SPEC) eines letzten vollständigen Eval-Laufs, ohne Knopf und ohne Installation. Dazu kommen drei ausgewählte Fälle als Zeitleiste, eine filterbare Liste aller Durchläufe mit derselben Detailansicht und ein nicht bedienbarer Nachbau der Freigabe-Seite. Die Demo ist wie die Website zweisprachig (Deutsch und Englisch).
 
 **Blockiert durch:** 14: Judge mit Stichprobenvergleich; 18: Oberfläche auf Deutsch und Englisch
 
