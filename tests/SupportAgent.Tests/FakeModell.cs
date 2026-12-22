@@ -32,7 +32,16 @@ sealed class FakeModell(params ChatResponse[] skript) : IChatClient
     public static ChatResponse Tool(string name, object? args = null) => Tools((name, args));
     public static ChatResponse Tools(params (string Name, object? Args)[] aufrufe) =>
         Mit(new ChatMessage(ChatRole.Assistant, aufrufe.Select(a => (AIContent)new FunctionCallContent($"c{++nr}", a.Name, Argumente(a.Args))).ToList()));
-    public static ChatResponse Vorschlag(string typ, object parameter, string begruendung = "weil") =>
+    /// Schlägt eine Aktion vor und liest in derselben Antwort vorher ihre Pflichtquellen (Kern.Pflichtquellen), wie es der Agent muss.
+    public static ChatResponse Vorschlag(string typ, object parameter, string begruendung = "weil")
+    {
+        var kundeId = Argumente(parameter)?.GetValueOrDefault("kundeId")?.ToString();
+        var lesen = Kern.Pflichtquellen.GetValueOrDefault(typ, []).Select(q => q.Split(':', 2) is [var tool, var wert]
+            ? (tool, (object?)new { dokumentId = wert }) : (q, new { kundeId }));
+        return Tools([.. lesen, ("aktion_vorschlagen", new { typ, parameter, begruendung })]);
+    }
+    /// Schlägt eine Aktion vor, ohne vorher etwas gelesen zu haben.
+    public static ChatResponse VorschlagOhneRecherche(string typ, object parameter, string begruendung = "weil") =>
         Tool("aktion_vorschlagen", new { typ, parameter, begruendung });
     public static ChatResponse Uebergeben(string grund) => Tool("uebergeben", new { grund });
 

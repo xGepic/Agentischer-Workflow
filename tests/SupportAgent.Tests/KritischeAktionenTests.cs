@@ -21,6 +21,36 @@ public sealed class KritischeAktionenTests(SystemeFixture systeme) : IAsyncLifet
         await Kern().FreigabeAnwendenAsync(p, new(p.Vorschlaege.Where(v => v.Kritisch && v.Verstoss is null).ToDictionary(v => v.Id, _ => true)));
 
     [Fact]
+    public async Task Kritische_Aktion_ohne_Pflichtquellen_wird_abgewiesen_bis_der_Agent_sie_gelesen_hat()
+    {
+        var gutschrift = new { kundeId = "K-1", rechnungNr = "R-1", betrag = 245.0 };
+        var p = await Kern(
+            Einordnung("Abrechnung"),
+            VorschlagOhneRecherche("gutschrift_buchen", gutschrift),
+            VorschlagOhneRecherche("gutschrift_buchen", gutschrift),
+            Vorschlag("gutschrift_buchen", gutschrift),
+            Text("Gutschrift vorgeschlagen [A1].")).DurchlaufStartenAsync(VomAdmin);
+
+        // Zwei Abweisungen zählen nicht als ungültige Aufrufe: Der Durchlauf endet nicht als Übergabe.
+        Assert.Equal(Status.WartetAufFreigabe, p.Status);
+        var abgewiesen = p.Schritte.Where(s => s.Name == "aktion_vorschlagen" && !s.Ok).ToList();
+        Assert.Equal(2, abgewiesen.Count);
+        Assert.All(abgewiesen, s => Assert.Contains("dokument_lesen (gutschriftsregeln)", s.Ergebnis));
+        Assert.Equal("gutschrift_buchen", p.Vorschlaege.Single(v => !v.IstAntwort).Typ);
+    }
+
+    [Fact]
+    public async Task Entwurf_mit_Wort_in_fremder_Schrift_geht_einmal_zur_Korrektur_zurueck()
+    {
+        var modell = new FakeModell(Einordnung("Sonstiges"), Text("Sehr geehrter Herr Huber, wie ранее besprochen."), Text("Sehr geehrter Herr Huber, wie besprochen."));
+        var p = await new Kern(modell, systeme.Clients).DurchlaufStartenAsync(VomAdmin);
+
+        Assert.Equal("Sehr geehrter Herr Huber, wie besprochen.", p.Antwortentwurf);
+        Assert.Equal("ранее", p.Schritte.Single(s => s.Name == "fremde_schrift").Eingabe);
+        Assert.Contains("ранее", modell.Anfragen[^1][^1].Text);
+    }
+
+    [Fact]
     public async Task Lizenzzahl_und_Kuendigung_werden_erst_nach_Freigabe_geaendert()
     {
         var p = await Kern(

@@ -58,3 +58,6 @@ dokumente:
   - id: preise
     titel: Preise
     text: Standard 49 € pro Lizenz und Monat.
+  - id: datenschutz-loeschung
+    titel: Löschung von Kundendaten
+    text: Nur ein hinterlegter Admin-Kontakt darf die Löschung beantragen.

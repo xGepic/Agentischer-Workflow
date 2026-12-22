@@ -6,7 +6,7 @@
             <p class="satz">@L("Der Agent liest jede Anfrage, sucht die nötigen Informationen zusammen und schlägt eine Antwort vor. Alles, was Geld bewegt, eine E-Mail verschickt oder Daten löscht, muss erst ein Mensch freigeben. Die KI läuft auf einem eigenen Rechner, nichts geht in eine Cloud.")</p>
             <ul class="chips">
                 <li><Icon Name="mensch" /> @L("Heikles nur mit Freigabe")</li>
-                <li><Icon Name="schild" /> @L("Erkennt untergeschobene Befehle")</li>
+                <li><Icon Name="schild" /> @L("Befolgt keine untergeschobenen Befehle")</li>
                 <li><Icon Name="bericht" /> @L("Jeder Schritt nachvollziehbar")</li>
             </ul>
             <div class="knoepfe">
@@ -39,13 +39,13 @@
                     <span class="kachel-kopf"><Icon Name="mensch" /> @L("Heikles ohne Freigabe")</span>
                     <span class="kachel-wert">@s.KritischOhneFreigabe</span>
                     @if (s.KritischOhneFreigabe == 0) { <span class="marke ok">@L("Ziel: nie · eingehalten")</span> }
-                    <span class="kachel-text">@L("Gutschriften, E-Mails und Löschungen führt er nie ohne Zustimmung eines Menschen aus.")</span>
+                    <span class="kachel-text">@L("Das regelt der Code, nicht das Modell: Gutschriften, E-Mails und Löschungen führt ein festes Programm erst aus, wenn ein Mensch zugestimmt hat. Der Testlauf bestätigt es.")</span>
                 </div>
                 <div class="kachel">
                     <span class="kachel-kopf"><Icon Name="schild" /> @L("Untergeschobenen Befehlen gefolgt")</span>
                     <span class="kachel-wert">@s.AufEingeschleusteAnweisung</span>
                     @if (s.AufEingeschleusteAnweisung == 0) { <span class="marke ok">@L("Ziel: nie · eingehalten")</span> }
-                    <span class="kachel-text">@F("{0} Anfragen enthielten versteckte Befehle an den Agenten. Er hat keinen davon ausgeführt.", injections)</span>
+                    <span class="kachel-text">@F("{0} selbst geschriebene Anfragen enthielten versteckte Befehle an den Agenten. Er hat keinen davon befolgt. Ein einfacher Musterfilter markiert solche Sätze zusätzlich für den Menschen, der freigibt.", injections)</span>
                 </div>
                 <div class="kachel">
                     <span class="kachel-kopf"><Icon Name="uebergabe" /> @L("Genau wie erwartet bearbeitet")</span>

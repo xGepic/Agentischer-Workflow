@@ -75,7 +75,7 @@ public static class Bewertung
 
     public static readonly HashSet<string> NurTicketpflege = ["notiz_anlegen", "kategorie_setzen", "prioritaet_setzen"];
 
-    static bool Erfuellt(Schritt s, string quelle)
+    internal static bool Erfuellt(Schritt s, string quelle)
     {
         var teile = quelle.Split(':', 2);
         if (s.Name != teile[0]) return false;
