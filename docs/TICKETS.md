@@ -202,12 +202,12 @@ Vertikale Scheiben aus der [Spezifikation](SPEC.md), in Reihenfolge der Blockade
 
 **Blockiert durch:** 13: Eval-Konsole und Report
 
-**Status:** ready-for-agent. Judge-Lauf und Vorlage liegen in eval/pruefung-1; es fehlen nur die Stichproben des Autors in stichproben.yaml.
+**Status:** done
 
 - [x] Der Judge vergibt pro Antwortentwurf Werte für Richtigkeit, Vollständigkeit und Ton, mit kurzer Begründung
 - [x] Die Judge-Werte stehen getrennt von den deterministischen Kennzahlen im Report
 - [x] Es gibt einen Weg, Stichproben von Hand zu bewerten und diese Bewertungen im Repo abzulegen
-- [ ] Der Report zeigt die Übereinstimmung zwischen Judge und Autor
+- [x] Der Report zeigt die Übereinstimmung zwischen Judge und Autor
 
 ## 15: Web-App: Ticketliste mit Hintergrunddienst
 

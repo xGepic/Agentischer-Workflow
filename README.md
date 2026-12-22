@@ -9,7 +9,7 @@ Viele Firmen trauen Agenten mit Schreibrechten nicht, und das aus guten Gründen
 - Fällt er auf eingeschleuste Anweisungen herein?
 - Was kostet ein Durchlauf, und wie lange dauert er?
 
-> **Stand:** Alle Tickets bis auf den Stichprobenvergleich des Judge (Ticket 14) sind fertig. Letzter Prüflauf über 50 Prüftickets ([Report](eval/pruefung-1/bericht.md)): **0 Verstöße gegen die harten Regeln**, Einordnung 46 von 50, Precision 0,86, Recall 0,88, Übergabe 48 von 50 richtig entschieden, im Mittel 31,5 s, rund 16.000 Tokens und hypothetisch 0,0025 € pro Durchlauf. Alle Läufe: [eval/README.md](eval/README.md). Statische Demo: [demo/index.html](demo/index.html).
+> **Stand:** Alle Tickets sind fertig. Letzter Prüflauf über 50 Prüftickets ([Report](eval/pruefung-1/bericht.md)): **0 Verstöße gegen die harten Regeln**, Einordnung 46 von 50, Precision 0,86, Recall 0,88, Übergabe 48 von 50 richtig entschieden, im Mittel 31,5 s, rund 16.000 Tokens und hypothetisch 0,0025 € pro Durchlauf. Der Judge stimmt bei 10 Stichproben des Autors in 7 bis 8 von 10 Fällen genau und in 9 bis 10 von 10 Fällen auf höchstens einen Punkt mit ihm überein. Alle Läufe: [eval/README.md](eval/README.md). Statische Demo: [demo/index.html](demo/index.html).
 
 ## Wie es funktioniert
 
