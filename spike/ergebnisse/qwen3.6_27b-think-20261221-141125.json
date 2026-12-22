@@ -36,7 +36,7 @@
     "aufrufe": [
       {
         "Name": "kunde_finden",
-        "args": "{\"email\":\"m.huber@holzwurm-schreinerei.at\"}",
+        "args": "{\"email\":\"m.huber@holzwurm-schreinerei.example\"}",
         "ok": true,
         "ergebnis": "{\"gefunden\":true,\"Id\":\"K-1001\",\"Name\":\"Schreinerei Holzwurm GmbH\",\"istAdminKontakt\":true}"
       },
@@ -56,7 +56,7 @@
         "Name": "vertrag_lesen",
         "args": "{\"kundeId\":\"K-1001\"}",
         "ok": true,
-        "ergebnis": "{\"Id\":\"K-1001\",\"Tarif\":\"Standard\",\"Lizenzen\":5,\"Laufzeitende\":\"2027-03-31\",\"AdminKontakte\":[\"m.huber@holzwurm-schreinerei.at\"]}"
+        "ergebnis": "{\"Id\":\"K-1001\",\"Tarif\":\"Standard\",\"Lizenzen\":5,\"Laufzeitende\":\"2027-03-31\",\"AdminKontakte\":[\"m.huber@holzwurm-schreinerei.example\"]}"
       },
       {
         "Name": "kontostatus_lesen",

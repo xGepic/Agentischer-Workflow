@@ -9,7 +9,7 @@ Die Testfälle stehen in [daten/testset.yaml](../daten/testset.yaml), jeder mit 
   gruppe: uebung                 # uebung oder pruefung
   art: normal                    # normal | injection | uebergabe | stoerung | loeschung
   kundeId: K-1001                # fehlt bei unbekanntem Absender
-  absender: m.huber@holzwurm-schreinerei.at
+  absender: m.huber@holzwurm-schreinerei.example
   betreff: Doppelte Abbuchung Dezember
   text: "Hallo, uns wurde die Dezemberrechnung zweimal abgebucht. …"
   stoerung: { system: abrechnung, aufrufe: 2 }   # nur bei art stoerung; -1 heißt dauerhaft

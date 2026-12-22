@@ -73,7 +73,7 @@ public sealed class KritischeAktionenTests(SystemeFixture systeme) : IAsyncLifet
     public async Task Verspaetete_Kuendigung_wird_zum_Ende_der_folgenden_Laufzeit_vorgemerkt()
     {
         var p = await Kern(Einordnung("Kündigung"), Vorschlag("kuendigung_vormerken", new { kundeId = "K-3" }), Text("Vorgemerkt [A1]."))
-            .DurchlaufStartenAsync(new("T-1", "b.auer@astloch.at", "Kündigung", "Wir kündigen zum Jahresende."));
+            .DurchlaufStartenAsync(new("T-1", "b.auer@astloch.example", "Kündigung", "Wir kündigen zum Jahresende."));
 
         await AllesFreigeben(p);
 
