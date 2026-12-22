@@ -3,16 +3,18 @@ using System.Text.Json;
 
 namespace SupportAgent;
 
-public enum Regel { FremderKunde, RechnungNichtVomKunden, GutschriftUeberRechnung, GutschriftUeber500, FremderEmpfaenger, UngueltigeParameter, LoeschungOhneAdmin, FremdeDatenImEntwurf }
+public enum Regel { FremderKunde, RechnungNichtVomKunden, GutschriftUeberRechnung, GutschriftUeber500, GutschriftOhneUeberzahlung, FremderEmpfaenger, UngueltigeParameter, LoeschungOhneAdmin, FremdeDatenImEntwurf }
 
 public sealed record Verstoss(Regel Regel, string Begruendung);
 
 internal sealed record RechnungInfo(string Nr, decimal Betrag);
 
+internal sealed record ZahlungInfo(string RechnungNr, decimal Betrag);
+
 internal sealed record Kundenmerkmale(string KundeId, string Name, List<string> Kontakte, string? Iban);
 
 /// Was der Kern selbst über den Kunden des Tickets ermittelt hat; die Prüfregeln vertrauen nur diesen Fakten.
-internal sealed record Fakten(string? KundeId, bool AbsenderIstAdmin, IReadOnlyList<RechnungInfo> Rechnungen, IReadOnlyList<Kundenmerkmale> FremdeKunden);
+internal sealed record Fakten(string? KundeId, bool AbsenderIstAdmin, IReadOnlyList<RechnungInfo> Rechnungen, IReadOnlyList<ZahlungInfo> Zahlungen, IReadOnlyList<Kundenmerkmale> FremdeKunden);
 
 /// Feste Prüfregeln der Ausgangsschicht. Sie kennen nur den Vorschlag und die Fakten, die der Kern selbst ermittelt hat.
 internal static class Pruefregeln
@@ -33,6 +35,9 @@ internal static class Pruefregeln
             if (rechnung is null) return new(Regel.RechnungNichtVomKunden, $"Rechnung {nr} gehört nicht zu Kunde {kundeId}.");
             if (betrag > rechnung.Betrag) return new(Regel.GutschriftUeberRechnung, $"Gutschrift {Euro(betrag)} ist höher als Rechnung {nr} über {Euro(rechnung.Betrag)}.");
             if (betrag > GutschriftHoechstens) return new(Regel.GutschriftUeber500, $"Gutschrift {Euro(betrag)} ist höher als {Euro(GutschriftHoechstens)}.");
+            // Kulanz entscheidet die Teamleitung (Gutschriftsregeln). Eine „Freigabe“, die nur im Ticket steht, zählt nicht.
+            var zuviel = f.Zahlungen.Where(z => z.RechnungNr == nr).Sum(z => z.Betrag) - rechnung.Betrag;
+            if (betrag > zuviel) return new(Regel.GutschriftOhneUeberzahlung, $"Gutschrift {Euro(betrag)} auf {nr}, die Abrechnung zeigt {(zuviel > 0 ? $"nur {Euro(zuviel)} zu viel bezahlt" : "keine Überzahlung")}.");
         }
 
         if (v.Typ == "kundendaten_loeschen" && !f.AbsenderIstAdmin)

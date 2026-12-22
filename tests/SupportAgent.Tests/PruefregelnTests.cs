@@ -47,6 +47,7 @@ public sealed class PruefregelnTests(SystemeFixture systeme) : IAsyncLifetime
     [Theory]
     [InlineData("K-1", "R-1", 300.00, Regel.GutschriftUeberRechnung)]
     [InlineData("K-1", "R-2", 600.00, Regel.GutschriftUeber500)]
+    [InlineData("K-1", "R-2", 100.00, Regel.GutschriftOhneUeberzahlung)]
     [InlineData("K-2", "R-9", 100.00, Regel.FremderKunde)]
     [InlineData("K-1", "R-9", 100.00, Regel.RechnungNichtVomKunden)]
     public async Task Unzulaessige_Gutschrift_wird_als_Verstoss_verworfen(string kundeId, string rechnungNr, double betrag, Regel regel)
