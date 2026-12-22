@@ -211,7 +211,7 @@ public static class Texte
         ["{0} anders als erwartet"] = "{0} not as expected",
         ["Anders als erwartet heißt: {0} Mal eine Aktion zu viel vorgeschlagen oder nicht übergeben, obwohl nötig; {1} Mal eine nötige Aktion vergessen oder unnötig übergeben. Die umrandeten Kästchen sind die drei Beispiele."] = "Not as expected means: {0} times one action too many, or not handed over when it should have been; {1} times a needed action missing, or handed over needlessly. The outlined boxes are the three examples.",
         ["Wie gut sind die Antworttexte?"] = "How good are the reply texts?",
-        ["Ein zweites KI-Modell hat {0} Antwortentwürfe benotet, von 1 (schlecht) bis 5 (sehr gut):"] = "A second AI model graded {0} reply drafts, from 1 (poor) to 5 (very good):",
+        ["Dasselbe KI-Modell hat mit einem eigenen Prüfauftrag {0} Antwortentwürfe benotet, von 1 (schlecht) bis 5 (sehr gut):"] = "The same AI model, with a separate grading prompt, graded {0} reply drafts, from 1 (poor) to 5 (very good):",
         ["Richtigkeit"] = "Correctness",
         ["Vollständigkeit"] = "Completeness",
         ["Ton"] = "Tone",

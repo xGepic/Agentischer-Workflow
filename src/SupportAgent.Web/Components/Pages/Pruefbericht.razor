@@ -82,7 +82,7 @@
             {
                 <section class="flaeche" aria-labelledby="texte-titel">
                     <h2 id="texte-titel">@L("Wie gut sind die Antworttexte?")</h2>
-                    <p class="satz-klein">@F("Ein zweites KI-Modell hat {0} Antwortentwürfe benotet, von 1 (schlecht) bis 5 (sehr gut):", judge.Count)</p>
+                    <p class="satz-klein">@F("Dasselbe KI-Modell hat mit einem eigenen Prüfauftrag {0} Antwortentwürfe benotet, von 1 (schlecht) bis 5 (sehr gut):", judge.Count)</p>
                     <dl class="noten">
                         @foreach (var (name, wert) in noten)
                         {
