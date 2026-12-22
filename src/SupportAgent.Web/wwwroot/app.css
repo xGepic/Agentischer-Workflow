@@ -252,7 +252,7 @@ select:focus, textarea:focus { outline: none; border-bottom: 2px solid var(--bra
 .einspielen select { flex: 1; min-width: 0; }
 .einstieg .schritte { border-top: 1px solid var(--strich); padding-top: 24px; }
 
-.zaehler { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; overflow: hidden; }
+.zaehler { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0; overflow: hidden; }
 .zaehler a {
     display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px;
     padding: 16px 20px; color: var(--text); text-decoration: none;
@@ -269,7 +269,7 @@ select:focus, textarea:focus { outline: none; border-bottom: 2px solid var(--bra
 .zaehler .gefahr .icon, .zaehler .gefahr .zaehler-wert { color: var(--gefahr); }
 .zaehler .null .zaehler-wert { color: var(--text-3); }
 @media (max-width: 900px) {
-    .zaehler { grid-template-columns: 1fr 1fr; }
+    .zaehler { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
     .zaehler a:nth-child(2) { border-right: 0; }
     .zaehler a:nth-child(-n+2) { border-bottom: 1px solid var(--strich); }
 }

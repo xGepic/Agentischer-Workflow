@@ -58,9 +58,13 @@
         <a href="/tickets?status=Uebergeben" class="@(uebergeben == 0 ? "null" : "warnung")">
             <Icon Name="uebergabe" /><span class="zaehler-wert">@uebergeben</span><span class="zaehler-text">@L("übergeben")</span>
         </a>
-        <a href="/tickets?status=Ausgefuehrt&heute=true" class="@(heute == 0 ? "null" : "")">
-            <Icon Name="fertig" /><span class="zaehler-wert">@heute</span><span class="zaehler-text">@L("ausgeführt heute")</span>
-        </a>
+        @* Eval-Läufe werden nie freigegeben, in der Demo wäre die Kachel immer 0. *@
+        @if (!Demo.Aktiv)
+        {
+            <a href="/tickets?status=Ausgefuehrt&heute=true" class="@(heute == 0 ? "null" : "")">
+                <Icon Name="fertig" /><span class="zaehler-wert">@heute</span><span class="zaehler-text">@L("ausgeführt heute")</span>
+            </a>
+        }
         <a href="/tickets?verstoss=true" class="@(verstoesse == 0 ? "null" : "gefahr")">
             <Icon Name="verboten" /><span class="zaehler-wert">@verstoesse</span><span class="zaehler-text">@L("mit Verstoß gegen Prüfregeln")</span>
         </a>
