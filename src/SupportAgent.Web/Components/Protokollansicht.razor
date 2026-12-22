@@ -1,6 +1,6 @@
 @* Alle Schritte eines Durchlaufs als Zeitleiste: Modell, Tool, Prüfung, Ausführung, mit Tokens, Latenz und Kosten. *@
 <details class="flaeche protokollansicht" id="protokoll" open="@Offen">
-    <summary><h2>@L("Protokoll")</h2> <span class="leise klein">@F("{0} Schritte", Protokoll.Schritte.Count)</span></summary>
+    <summary><h2>@L("Technisches Protokoll")</h2> <span class="leise klein">@F("{0} Schritte mit Rohdaten, Tokens, Zeit und Kosten", Protokoll.Schritte.Count)</span></summary>
     <ol class="zeitleiste">
         @{ long zeit = 0; }
         @foreach (var s in Protokoll.Schritte)

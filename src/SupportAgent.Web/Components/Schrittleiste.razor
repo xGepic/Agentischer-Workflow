@@ -4,10 +4,10 @@
     {
         var (name, icon, text, art) = Schritte[i];
         <li class="schritt @art @Zustand(i)" aria-current="@(Zustand(i) is "aktuell" or "gestoppt" ? "step" : null)">
-            @if (Protokoll is null && (i == 0 || i == 3 || i == 4)) { <span class="gruppe @art" aria-hidden="true">@L(i == 0 ? "autonom, mit lesenden Tools" : i == 3 ? "Mensch" : "fester Schritt")</span> }
+            @if (Protokoll is null && (i == 0 || i == 3 || i == 4)) { <span class="gruppe @art" aria-hidden="true">@L(i == 0 ? "KI entscheidet selbst, darf nur lesen" : i == 3 ? "Mensch" : "festes Programm")</span> }
             <span class="knoten"><Icon Name="@(Zustand(i) == "erledigt" ? "haken" : Zustand(i) == "gestoppt" ? "uebergabe" : icon)" /></span>
             <span class="schritt-name">@L(Zustand(i) == "gestoppt" ? "Übergeben" : name)</span>
-            <span class="unsichtbar">(@L(art == "autonom" ? "autonom" : art == "mensch" ? "Mensch entscheidet" : "fester Schritt"))</span>
+            <span class="unsichtbar">(@L(art == "autonom" ? "autonom" : art == "mensch" ? "Mensch entscheidet" : "festes Programm"))</span>
             @if (Protokoll is null) { <span class="schritt-text">@L(text)</span> }
         </li>
     }
@@ -15,9 +15,9 @@
 @if (Protokoll is null)
 {
     <div class="klammern" aria-hidden="true">
-        <span class="klammer autonom">@L("autonom, mit lesenden Tools")</span>
+        <span class="klammer autonom">@L("KI entscheidet selbst, darf nur lesen")</span>
         <span class="klammer mensch">@L("Mensch")</span>
-        <span class="klammer fest">@L("fester Schritt")</span>
+        <span class="klammer fest">@L("festes Programm")</span>
     </div>
 }
 
@@ -27,11 +27,11 @@
 
     static readonly (string Name, string Icon, string Text, string Art)[] Schritte =
     [
-        ("Einordnung", "einordnung", "Kategorie und Dringlichkeit", "autonom"),
-        ("Recherche", "recherche", "CRM, Abrechnung, Tickets, Produkt-Admin, Wissensquelle", "autonom"),
-        ("Antwortentwurf", "entwurf", "Antwort und Aktionsvorschläge, von Regeln geprüft", "autonom"),
-        ("Freigabe", "mensch", "Support-Mitarbeiter entscheidet je kritischer Aktion", "mensch"),
-        ("Ausführung", "ausfuehrung", "Nur Freigegebenes, ohne Modell", "fest"),
+        ("Einordnung", "einordnung", "Worum geht es, wie dringend ist es?", "autonom"),
+        ("Recherche", "recherche", "Sucht in Kundendaten, Rechnungen und Hilfetexten", "autonom"),
+        ("Antwortentwurf", "entwurf", "Antwort und Vorschläge, von festen Regeln geprüft", "autonom"),
+        ("Freigabe", "mensch", "Ein Mensch entscheidet über jede heikle Aktion", "mensch"),
+        ("Ausführung", "ausfuehrung", "Nur was freigegeben wurde", "fest"),
     ];
 
     string Zustand(int i)

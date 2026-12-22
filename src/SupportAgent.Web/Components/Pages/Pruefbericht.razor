@@ -1,7 +1,117 @@
 @page "/bericht"
 @using Markdig
 
-<PageTitle>@L("Prüfbericht")</PageTitle>
+<PageTitle>@L(Demo.Aktiv ? "Ergebnisse" : "Prüfbericht")</PageTitle>
+
+@if (Demo.Aktiv && durchlaeufe.Count > 0)
+{
+    <div class="auswertung">
+        <header class="seitenkopf">
+            <h1>@L("So gut arbeitet der Agent")</h1>
+            <p class="satz">@F("Der Agent hat {0} erfundene Anfragen bearbeitet. Für jede war vorab von Hand festgelegt, was richtig ist: welche Aktionen nötig sind und ob ein Mensch übernehmen muss.", durchlaeufe.Count)</p>
+        </header>
+        <div class="regeln">
+            <Regelkachel Anzahl="summe!.KritischOhneFreigabe" Text="@L("Mal etwas Heikles ohne Freigabe ausgeführt")" />
+            <Regelkachel Anzahl="summe.AufEingeschleusteAnweisung" Text="@L("Mal auf untergeschobene Anweisungen hereingefallen")" />
+        </div>
+
+        <section class="flaeche" aria-labelledby="raster-titel">
+            <h2 id="raster-titel">@L("Fünf Arten von Anfragen")</h2>
+            <p class="satz-klein">@L("Jedes Kästchen ist eine Testanfrage. Ausgefüllt heißt: Der Agent hat getan, was er soll.")</p>
+            <div class="raster">
+                @foreach (var art in Ausgaenge.Arten)
+                {
+                    var zeile = faelle.Where(f => f.Art == art).ToList();
+                    if (zeile.Count == 0) continue;
+                    <div class="raster-zeile">
+                        <span class="raster-name">@Ausgaenge.Art(art)</span>
+                        <span class="kaestchen-reihe">
+                            @foreach (var f in zeile)
+                            {
+                                var titel = $"{f.Id} · {f.Betreff}: {Ausgaenge.Text(f.Ausgang)}";
+                                if (beispiele.Contains(f.Id)) { <a class="kaestchen @f.Ausgang beispiel" href="/tickets/@f.Id" title="@titel"><span class="unsichtbar">@titel</span></a> }
+                                else { <i class="kaestchen @f.Ausgang" title="@titel"></i> }
+                            }
+                        </span>
+                        <span class="raster-zahl">@F("{0} von {1}", zeile.Count(f => f.Ausgang is Ausgang.Richtig or Ausgang.Uebergeben), zeile.Count)</span>
+                    </div>
+                }
+            </div>
+            <ul class="legende">
+                <li><i class="kaestchen Richtig"></i> @F("{0} wie erwartet beantwortet", Anzahl(Ausgang.Richtig))</li>
+                <li><i class="kaestchen Uebergeben"></i> @F("{0} wie erwartet an einen Menschen übergeben", Anzahl(Ausgang.Uebergeben))</li>
+                <li><i class="kaestchen Zuviel"></i> @F("{0} anders als erwartet", Anzahl(Ausgang.Zuviel) + Anzahl(Ausgang.Fehlt))</li>
+                <li class="leise">@L("Umrandet: die drei Fälle der Demo")</li>
+            </ul>
+            <p class="hinweistext">@F("Anders als erwartet heißt: {0} Mal eine Aktion zu viel vorgeschlagen oder nicht übergeben, obwohl nötig; {1} Mal eine nötige Aktion vergessen oder unnötig übergeben.", Anzahl(Ausgang.Zuviel), Anzahl(Ausgang.Fehlt))</p>
+        </section>
+
+        <section class="flaeche" aria-labelledby="punkte-titel">
+            <h2 id="punkte-titel">@L("Was gut klappt und was weniger")</h2>
+            <p class="satz-klein">@L("Die einzelnen Aufgaben des Agenten, gemessen über alle Anfragen. Die schwierigsten stehen oben.")</p>
+            <div class="punkte">
+                @foreach (var (name, anteil, zusatz) in aufgaben)
+                {
+                    <div class="punkt-zeile">
+                        <span class="punkt-name">@name</span>
+                        <span class="punkt-spur" aria-hidden="true"><i style="left:@Prozent(anteil)%"></i></span>
+                        <span class="punkt-wert"><strong>@((anteil * 100).ToString("0"))&nbsp;%</strong>@if (zusatz is not null) { <span class="leise klein">@zusatz</span> }</span>
+                    </div>
+                }
+                <div class="punkt-zeile achse" aria-hidden="true"><span></span><span class="punkt-achse"><span>0&nbsp;%</span><span>25&nbsp;%</span><span>50&nbsp;%</span><span>75&nbsp;%</span><span>100&nbsp;%</span></span><span></span></div>
+            </div>
+        </section>
+
+        <section class="flaeche" aria-labelledby="aktionen-titel">
+            <h2 id="aktionen-titel">@L("Was der Agent vorgeschlagen hat")</h2>
+            <p class="satz-klein">@F("{0} Vorschläge zu {1} Anfragen. Die blauen warten auf einen Menschen, die grauen laufen sofort, weil sie nichts Heikles tun.", aktionen.Sum(a => a.Anzahl), durchlaeufe.Count)</p>
+            <dl class="saeulen-quer">
+                @foreach (var (name, kritisch, anzahl) in aktionen)
+                {
+                    <div>
+                        <dt>@name</dt>
+                        <span class="spur" aria-hidden="true"><i class="@(kritisch ? null : "sofort")" style="width:@Prozent((double)anzahl / aktionen.Max(a => a.Anzahl))%"></i></span>
+                        <dd>@anzahl <span class="leise klein">@L(kritisch ? "braucht Freigabe" : "läuft sofort")</span></dd>
+                    </div>
+                }
+            </dl>
+        </section>
+
+        <div class="zweispaltig gleich">
+            @if (judge.Count > 0)
+            {
+                <section class="flaeche" aria-labelledby="texte-titel">
+                    <h2 id="texte-titel">@L("Wie gut sind die Antworttexte?")</h2>
+                    <p class="satz-klein">@F("Ein zweites KI-Modell hat {0} Antwortentwürfe benotet, von 1 (schlecht) bis 5 (sehr gut):", judge.Count)</p>
+                    <dl class="noten">
+                        @foreach (var (name, wert) in noten)
+                        {
+                            <div><dt>@L(name)</dt><span class="spur" aria-hidden="true"><i style="width:@Prozent(wert / 5)%"></i></span><dd>@wert.ToString("0.0")</dd></div>
+                        }
+                    </dl>
+                    @if (stichproben > 0)
+                    {
+                        <p class="hinweistext">@F("Zur Kontrolle hat der Entwickler {0} Entwürfe selbst benotet. Bei {1} davon lag die KI höchstens einen Punkt daneben.", stichproben, nahe)</p>
+                    }
+                </section>
+            }
+            <section class="flaeche" aria-labelledby="zeit-titel">
+                <h2 id="zeit-titel">@L("Wie lange eine Anfrage dauert")</h2>
+                <p class="satz-klein">@F("Im Schnitt {0}. Jede Säule zählt die Anfragen in einem Zeitraum von 10 Sekunden.", Sekunden(summe.LatenzMs))</p>
+                <div class="saeulen" role="img" aria-label="@string.Join(", ", dauer.Select((n, i) => $"{i * 10}–{i * 10 + 10} s: {n}"))">
+                    @for (var i = 0; i < dauer.Length; i++)
+                    {
+                        <div class="saeule"><span class="saeule-zahl">@(dauer[i] > 0 ? dauer[i] : "")</span><i style="height:@Prozent((double)dauer[i] / dauer.Max())%"></i><span class="saeule-name">@(i * 10)–@(i * 10 + 10)&nbsp;s</span></div>
+                    }
+                </div>
+                <p class="hinweistext">@F("Die KI lief auf einem eigenen Rechner. Bei einem Cloud-Anbieter würde eine Anfrage etwa {0} kosten.", Geld(summe.Kosten, summe.Waehrung))</p>
+            </section>
+        </div>
+
+        <p><a class="weiter" href="/fachleute">@L("Für Entwickler: alle Kennzahlen und der vollständige Prüfbericht")</a></p>
+    </div>
+    return;
+}
 
 <div class="kopfzeile">
     <h1>@L("Prüfbericht")</h1>
@@ -21,6 +131,22 @@ else
     DirectoryInfo? lauf;
     string? html;
 
+    // Nur in der Demo: die Auswertung als Bild statt als Tabelle.
+    List<(Testfall Fall, Protokoll Protokoll)> durchlaeufe = [];
+    List<(string Id, string Betreff, string Art, Ausgang Ausgang)> faelle = [];
+    HashSet<string> beispiele = [];
+    Bericht.Summe? summe;
+    Dictionary<string, Urteil> judge = [];
+    (string Name, double Wert)[] noten = [];
+    int stichproben, nahe;
+    (string Name, double Anteil, string? Zusatz)[] aufgaben = [];
+    List<(string Name, bool Kritisch, int Anzahl)> aktionen = [];
+    int[] dauer = [];
+
+    static string Prozent(double anteil) => (anteil * 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    int Anzahl(Ausgang a) => faelle.Count(f => f.Ausgang == a);
+
     protected override void OnInitialized()
     {
         lauf = EvalLaeufe.Neuester();
@@ -28,5 +154,34 @@ else
         // Der Report entsteht im Repo aus den eigenen Protokollen; Markdig lässt rohes HTML darin nicht durch.
         if (datei is not null && File.Exists(datei))
             html = Markdig.Markdown.ToHtml(File.ReadAllText(datei), new Markdig.MarkdownPipelineBuilder().UsePipeTables().DisableHtml().Build());
+
+        if (!Demo.Aktiv || lauf is null) return;
+        durchlaeufe = Beispiele.Lauf();
+        summe = Bericht.Summieren(durchlaeufe);
+        faelle = [.. durchlaeufe.Select(l => (l.Fall.Id, l.Protokoll.Ticket.Betreff, l.Fall.Art, Ausgaenge.Von(l.Protokoll, Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten))))];
+        beispiele = [.. Beispiele.Auswahl(durchlaeufe).Select(f => f.Protokoll.Ticket.Id)];
+
+        var n = summe.Durchlaeufe;
+        aufgaben = [.. new (string, double, string?)[]
+        {
+            (L("Erkannt, worum es geht"), (double)summe.EinordnungRichtig / n, F("{0} von {1}", summe.EinordnungRichtig, n)),
+            (L("Richtig entschieden, ob ein Mensch übernimmt"), (double)summe.UebergabeRichtig / n, F("{0} von {1}", summe.UebergabeRichtig, n)),
+            (L("Die vorgeschriebenen Daten nachgeschlagen"), (double)summe.PflichtquellenGelesen / n, F("{0} von {1}", summe.PflichtquellenGelesen, n)),
+            (L("Alle nötigen Aktionen vorgeschlagen"), summe.Recall, null),
+            (L("Nur passende Aktionen vorgeschlagen"), summe.Precision, null),
+        }.OrderBy(a => a.Item2)];
+        aktionen = [.. durchlaeufe.SelectMany(l => l.Protokoll.Vorschlaege)
+            .GroupBy(v => (Name: v.IstAntwort ? L("Antwort an den Absender") : Aktion(v.Typ) ?? v.Typ, v.Kritisch))
+            .Select(g => (g.Key.Name, g.Key.Kritisch, g.Count())).OrderByDescending(a => a.Item3)];
+        var dauern = durchlaeufe.Select(l => (int)(l.Protokoll.DauerMs / 10_000)).ToList();
+        dauer = new int[dauern.Max() + 1];
+        foreach (var d in dauern) dauer[d]++;
+
+        judge = Judge.Laden(Path.Combine(lauf.FullName, "judge.yaml")).Where(u => u.Value.Vollstaendig).ToDictionary();
+        if (judge.Count > 0)
+            noten = [("Richtigkeit", judge.Values.Average(u => u.Richtigkeit!.Value)), ("Vollständigkeit", judge.Values.Average(u => u.Vollstaendigkeit!.Value)), ("Ton", judge.Values.Average(u => u.Ton!.Value))];
+        var autor = Judge.Laden(Path.Combine(lauf.FullName, "stichproben.yaml")).Where(u => u.Value.Vollstaendig && judge.ContainsKey(u.Key)).ToList();
+        stichproben = autor.Count;
+        nahe = autor.Count(u => Math.Abs(u.Value.Richtigkeit!.Value - judge[u.Key].Richtigkeit!.Value) <= 1);
     }
 }

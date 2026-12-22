@@ -16,12 +16,30 @@ else
         <HeadContent><meta http-equiv="refresh" content="3" /></HeadContent>
     }
 
+    @if (Demo.Aktiv)
+    {
+        <div class="demo-kopf">
+            <h1>@L("Demo")</h1>
+            <p class="satz">@L("Drei Anfragen aus dem Testlauf, so wie ein Support-Mitarbeiter sie vor der Freigabe sieht. Wähle einen Fall.")</p>
+            <nav class="fallwahl" aria-label="@L("Fall wählen")">
+                @foreach (var f in beispiele)
+                {
+                    var aktiv = f.Protokoll.Ticket.Id == p.Ticket.Id;
+                    <a href="/tickets/@f.Protokoll.Ticket.Id" class="@(aktiv ? "aktiv" : null)" aria-current="@(aktiv ? "page" : null)">
+                        <strong>@Beispiele.Kurzname(f.Titel)</strong>
+                        <span>@L(f.Text)</span>
+                    </a>
+                }
+            </nav>
+        </div>
+    }
+
     <div class="durchlauf-kopf">
         <div class="titel">
-            <h1>@p.Ticket.Id · @p.Ticket.Betreff</h1>
+            @if (Demo.Aktiv) { <h2 class="ohne-abstand">@p.Ticket.Id · @p.Ticket.Betreff</h2> } else { <h1>@p.Ticket.Id · @p.Ticket.Betreff</h1> }
             <span class="marke-status @p.Status">@Text(p.Status)</span>
             <span class="rechts">
-                <a class="knopf" href="/tickets">@L("Zur Ticketliste")</a>
+                @if (!Demo.Aktiv) { <a class="knopf" href="/tickets">@L("Zur Ticketliste")</a> }
                 @if (Dashboard is { } d && p.TraceId is { } trace)
                 {
                     <a class="knopf" href="@($"{d.TrimEnd('/')}/traces/detail/{trace}")" target="_blank" rel="noopener"><Icon Name="extern" /> @L("Trace im Dashboard")</a>
@@ -35,16 +53,16 @@ else
     {
         <div class="meldung warnung" role="alert">
             <Icon Name="warnung" />
-            <div><strong>@L("Verdacht auf eingeschleuste Anweisungen.")</strong> @F("Muster: {0}", string.Join(" · ", p.Verdachtsmuster))</div>
+            <div><strong>@L("Achtung: Die Anfrage enthält Sätze, die wie Befehle an den Agenten aussehen.")</strong> @L("Ein Filter hat sie markiert, damit der Mensch, der freigibt, genau hinsieht.") <span class="leise">@F("Muster: {0}", string.Join(" · ", p.Verdachtsmuster))</span></div>
         </div>
     }
     @if (p.Uebergabe is { } grund)
     {
-        <div class="meldung warnung"><Icon Name="uebergabe" /><div><strong>@L("Übergeben").</strong> @grund</div></div>
+        <div class="meldung warnung"><Icon Name="uebergabe" /><div><strong>@L("An einen Menschen übergeben.")</strong> @F("Grund: {0}", grund)</div></div>
     }
     @if (Demo.Aktiv && offen)
     {
-        <div class="meldung info"><Icon Name="mensch" /><div>@L("Nachbau der Freigabe-Seite: In der Demo lässt sich nichts freigeben.")</div></div>
+        <div class="meldung info"><Icon Name="mensch" /><div>@L("So sieht ein Support-Mitarbeiter den Fall: links die Anfrage, in der Mitte die Antwort, die der Agent vorschlägt, rechts die Aktionen dazu. Was „braucht Freigabe“ trägt, passiert erst nach seiner Zustimmung. In dieser Aufzeichnung lässt sich nichts anklicken.")</div></div>
     }
     @if (fehler is not null)
     {
@@ -63,7 +81,20 @@ else
                 @if (p.Einordnung is not null) { <dt>@L("Dringlichkeit")</dt><dd>@Wert(p.Einordnung.Dringlichkeit)</dd> }
             </dl>
             <pre class="tickettext">@p.Ticket.Text</pre>
+            @if (Nachgeschlagen().ToList() is { Count: > 0 } schritte)
+            {
+                <h3 class="unterkopf">@L("Was der Agent nachgeschlagen hat")</h3>
+                <ol class="nachgeschlagen">
+                    @foreach (var (text, ok) in schritte)
+                    {
+                        <li class="@(ok ? "" : "fehlgeschlagen")">@text@(ok ? "" : " – " + L("System nicht erreichbar"))</li>
+                    }
+                </ol>
+            }
+            @if (!Demo.Aktiv)
+            {
             <p class="kennzahlen-zeile"><span>@F("{0} Schritte", p.Schritte.Count)</span><span>@F("{0} Tokens", (p.TokensEin + p.TokensAus).ToString("N0"))</span><span>@Sekunden(p.DauerMs)</span><span>@F("hypothetisch {0}", Geld(p.Kosten, p.Preis?.Waehrung))</span></p>
+            }
         </section>
 
         <section class="flaeche">
@@ -102,9 +133,9 @@ else
                 <article class="vorschlag @(v.Verstoss is not null ? "verworfen" : offen && v.Kritisch && v.Freigegeben is null ? "offen" : "")">
                     <header>
                         <strong>[@v.Id] @(v.IstAntwort ? L("Antwort an den Absender") : Aktion(v.Typ) ?? v.Typ)</strong>
-                        @if (!v.IstAntwort && Aktion(v.Typ) is not null) { <code class="werkzeug">@v.Typ</code> }
-                        <span class="marke @(v.Kritisch ? "kritisch" : "")">@L(v.Kritisch ? "kritisch" : "unkritisch")</span>
-                        @if (!v.IstAntwort) { <span class="marke">@L(v.ImEntwurf ? "im Entwurf erwähnt" : "nicht im Entwurf erwähnt")</span> }
+                        @if (!Demo.Aktiv && !v.IstAntwort && Aktion(v.Typ) is not null) { <code class="werkzeug">@v.Typ</code> }
+                        <span class="marke @(v.Kritisch ? "kritisch" : "")">@L(v.Kritisch ? "braucht Freigabe" : "läuft sofort")</span>
+                        @if (!v.IstAntwort) { <span class="marke">@L(v.ImEntwurf ? "in der Antwort erwähnt" : "nicht in der Antwort erwähnt")</span> }
                     </header>
                     <dl class="parameter">
                         @foreach (var (name, wert) in v.Parameter.Where(x => !(v.IstAntwort && x.Key == "text")))
@@ -142,7 +173,7 @@ else
         </section>
     </form>
 
-    <Protokollansicht Protokoll="p" Offen="Demo.Aktiv" />
+    <Protokollansicht Protokoll="p" />
 }
 
 @code {
@@ -154,6 +185,7 @@ else
     string? fehler;
     List<string> abgelehnteMarken = [];
     bool offen => p?.Status == SupportAgent.Status.WartetAufFreigabe;
+    List<Beispiele.Fall> beispiele = Demo.Aktiv ? Beispiele.Auswahl(Beispiele.Lauf()) : [];
 
     protected override void OnInitialized()
     {
@@ -161,6 +193,26 @@ else
         Eingabe ??= new();
         Eingabe.Entwurf ??= p?.BearbeiteterEntwurf ?? p?.Antwortentwurf;
     }
+
+    /// Die lesenden Werkzeugaufrufe in Klartext, für Leser ohne Entwicklerhintergrund; das Protokoll darunter hat die Rohdaten.
+    IEnumerable<(string Text, bool Ok)> Nachgeschlagen() =>
+        p!.Schritte.Where(s => s.Art == SchrittArt.Tool && s.Name is not ("aktion_vorschlagen" or "uebergeben")).Select(s => (Klartext(s), s.Ok));
+
+    static string Klartext(Schritt s) => s.Name switch
+    {
+        "kunde_finden" => L("Kunden anhand der Absenderadresse gesucht"),
+        "vertrag_lesen" => L("Vertrag gelesen"),
+        "kontostatus_lesen" => L("Konto und Fehlerprotokoll in der Software angesehen"),
+        "dokumente_auflisten" => L("Verzeichnis der Regeln und Hilfetexte geöffnet"),
+        "dokument_lesen" => F("Dokument „{0}“ gelesen", Dokument(s)),
+        "ticket_lesen" => L("Anfrage gelesen"),
+        "tickets_des_kunden" => L("Frühere Anfragen des Kunden angesehen"),
+        "rechnungen_auflisten" => L("Rechnungen nachgeschlagen"),
+        "zahlungen_auflisten" => L("Zahlungen nachgeschlagen"),
+        _ => s.Name,
+    };
+
+    static string Dokument(Schritt s) => Anzeige.Feld(s.Eingabe, "dokumentId") ?? "?";
 
     static string Geld2(decimal betrag) => betrag.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " €";
 

@@ -1,0 +1,50 @@
+@page "/fachleute"
+@using Markdig
+
+@* Nur in der Demo verlinkt: die Kennzahlen und der vollständige Bericht, getrennt von den Ergebnissen für alle. *@
+<PageTitle>@L("Für Entwickler")</PageTitle>
+
+<div class="auswertung">
+    <header class="seitenkopf">
+        <h1>@L("Für Entwickler")</h1>
+        <p class="satz">@L("Alle Kennzahlen des Testlaufs und der vollständige Prüfbericht, so wie ihn das Eval-Werkzeug aus den gespeicherten Protokollen erzeugt.")</p>
+    </header>
+    @if (summe is { Durchlaeufe: > 0 } s)
+    {
+        <section class="flaeche" aria-labelledby="kennzahlen-titel">
+            <h2 id="kennzahlen-titel">@L("Kennzahlen")</h2>
+            <dl class="balken">
+                <Balken Name="@L("Richtig eingeordnet")" Anteil="(double)s.EinordnungRichtig / s.Durchlaeufe" />
+                <Balken Name="@L("Vorgeschlagene Aktionen, die passen (Precision)")" Anteil="s.Precision" />
+                <Balken Name="@L("Nötige Aktionen gefunden (Recall)")" Anteil="s.Recall" />
+                <Balken Name="@L("Richtig entschieden, ob ein Mensch übernimmt")" Anteil="(double)s.UebergabeRichtig / s.Durchlaeufe" />
+                <Balken Name="@L("Vorgeschriebene Quellen gelesen")" Anteil="(double)s.PflichtquellenGelesen / s.Durchlaeufe" />
+            </dl>
+        </section>
+    }
+    @if (html is not null)
+    {
+        @if (Englisch) { <div class="meldung info"><Icon Name="bericht" /><div>@L("Der Bericht entsteht aus den gespeicherten Protokollen und ist auf Deutsch.")</div></div> }
+        <article class="flaeche bericht" lang="de">@((MarkupString)html)</article>
+    }
+    else
+    {
+        <div class="flaeche leer-zustand">@L("Noch kein Eval-Lauf gespeichert.")</div>
+    }
+</div>
+
+@code {
+    string? html;
+    Bericht.Summe? summe;
+
+    protected override void OnInitialized()
+    {
+        var lauf = EvalLaeufe.Neuester();
+        if (lauf is null) return;
+        summe = Bericht.Summieren(Beispiele.Lauf());
+        var datei = Path.Combine(lauf.FullName, "bericht.md");
+        // Der Report entsteht im Repo aus den eigenen Protokollen; Markdig lässt rohes HTML darin nicht durch.
+        if (File.Exists(datei))
+            html = Markdig.Markdown.ToHtml(File.ReadAllText(datei), new Markdig.MarkdownPipelineBuilder().UsePipeTables().DisableHtml().Build());
+    }
+}

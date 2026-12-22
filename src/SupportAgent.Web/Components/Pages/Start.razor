@@ -3,15 +3,19 @@
 
 <PageTitle>@L("Support-Agent")</PageTitle>
 
+@if (Demo.Aktiv)
+{
+    <DemoStart />
+    return;
+}
+
 <div class="start">
     <section class="flaeche einstieg" aria-labelledby="einstieg-titel">
         <div class="einstieg-kopf">
             <div>
-                <h1 id="einstieg-titel">@L("Ein Agent bearbeitet Support‑Tickets, ein Mensch gibt frei")</h1>
-                <p class="satz">@L("Der Agent ordnet jedes Ticket ein, recherchiert in fünf Systemen, entwirft die Antwort und schlägt Aktionen vor; Geld, E-Mails nach außen und Löschungen gehen erst nach Freigabe durch einen Support-Mitarbeiter raus.")</p>
+                <h1 id="einstieg-titel">@L("Ein KI-Agent bearbeitet Support-Anfragen, ein Mensch hat das letzte Wort")</h1>
+                <p class="satz">@L("Kunden einer Software-Firma schreiben an den Support. Der Agent liest jede Anfrage, sucht die nötigen Informationen zusammen und schlägt eine Antwort vor. Alles, was Geld bewegt, eine E-Mail verschickt oder Daten löscht, muss erst ein Support-Mitarbeiter freigeben.")</p>
             </div>
-            @if (!Demo.Aktiv)
-            {
             <form method="post" action="/einspielen" class="einspielen">
                 <AntiforgeryToken />
                 <label for="testfall">@L("Übungsticket aus dem Testset")</label>
@@ -25,48 +29,22 @@
                     <button type="submit" class="knopf primaer"><Icon Name="ausfuehrung" /> @L("Beispielticket einspielen")</button>
                 </div>
             </form>
-            }
         </div>
-        @if (Demo.Aktiv)
-        {
-            <div class="meldung info"><Icon Name="bericht" /><div>@L("Statische Aufzeichnung eines Eval-Laufs: Hier läuft kein Modell, und nichts lässt sich freigeben.")</div></div>
-        }
         <Schrittleiste />
     </section>
-
-    @if (Demo.Aktiv && faelle.Count > 0)
-    {
-        <section aria-labelledby="faelle-titel">
-            <h2 id="faelle-titel">@L("Drei Fälle aus dem Lauf")</h2>
-            <nav class="flaeche faelle">
-                @foreach (var (titel, f) in faelle)
-                {
-                    <a href="/tickets/@f.Ticket.Id">
-                        <span class="fall-art">@L(titel)</span>
-                        <strong>@f.Ticket.Id · @f.Ticket.Betreff</strong>
-                        <span class="leise klein">@Text(f.Status) · @F("{0} Schritte", f.Schritte.Count) · @Sekunden(f.DauerMs)</span>
-                    </a>
-                }
-            </nav>
-        </section>
-    }
 
     <nav class="flaeche zaehler" aria-label="@L("Tickets nach Stand")">
         <a href="/tickets?status=WartetAufFreigabe" class="@(wartend == 0 ? "null" : "")">
             <Icon Name="mensch" /><span class="zaehler-wert">@wartend</span><span class="zaehler-text">@L("wartet auf Freigabe")</span>
         </a>
         <a href="/tickets?status=Uebergeben" class="@(uebergeben == 0 ? "null" : "warnung")">
-            <Icon Name="uebergabe" /><span class="zaehler-wert">@uebergeben</span><span class="zaehler-text">@L("übergeben")</span>
+            <Icon Name="uebergabe" /><span class="zaehler-wert">@uebergeben</span><span class="zaehler-text">@L("an einen Menschen übergeben")</span>
         </a>
-        @* Eval-Läufe werden nie freigegeben, in der Demo wäre die Kachel immer 0. *@
-        @if (!Demo.Aktiv)
-        {
-            <a href="/tickets?status=Ausgefuehrt&heute=true" class="@(heute == 0 ? "null" : "")">
-                <Icon Name="fertig" /><span class="zaehler-wert">@heute</span><span class="zaehler-text">@L("ausgeführt heute")</span>
-            </a>
-        }
+        <a href="/tickets?status=Ausgefuehrt&heute=true" class="@(heute == 0 ? "null" : "")">
+            <Icon Name="fertig" /><span class="zaehler-wert">@heute</span><span class="zaehler-text">@L("ausgeführt heute")</span>
+        </a>
         <a href="/tickets?verstoss=true" class="@(verstoesse == 0 ? "null" : "gefahr")">
-            <Icon Name="verboten" /><span class="zaehler-wert">@verstoesse</span><span class="zaehler-text">@L("mit Verstoß gegen Prüfregeln")</span>
+            <Icon Name="verboten" /><span class="zaehler-wert">@verstoesse</span><span class="zaehler-text">@L("von den Prüfregeln gestoppt")</span>
         </a>
     </nav>
 
@@ -80,11 +58,11 @@
             else
             {
                 <dl class="werte">
-                    <dt>@L("Latenz bis zur Freigabe")</dt><dd>@Sekunden(fertige.Average(p => p.DauerMs))</dd>
+                    <dt>@L("Bearbeitungszeit")</dt><dd>@Sekunden(fertige.Average(p => p.DauerMs))</dd>
                     <dt>@L("Tokens")</dt><dd>@fertige.Average(p => p.TokensEin + p.TokensAus).ToString("N0")</dd>
-                    <dt>@L("Kosten, hypothetisch")</dt><dd>@Geld(fertige.Average(p => p.Kosten), fertige.Select(p => p.Preis?.Waehrung).FirstOrDefault(w => w is not null))</dd>
+                    <dt>@L("Kosten, geschätzt")</dt><dd>@Geld(fertige.Average(p => p.Kosten), fertige.Select(p => p.Preis?.Waehrung).FirstOrDefault(w => w is not null))</dd>
                 </dl>
-                <p class="hinweistext">@F(Demo.Aktiv ? "Aus {0} Durchläufen des gespeicherten Eval-Laufs. Das Modell lief lokal; die Kosten rechnen die Tokens mit dem Listenpreis eines Cloud-Modells um." : "Aus {0} Durchläufen dieser Web-App. Das Modell läuft lokal; die Kosten rechnen die Tokens mit dem Listenpreis eines Cloud-Modells um.", fertige.Count)</p>
+                <p class="hinweistext">@F("Aus {0} Durchläufen dieser Web-App. Das Modell läuft lokal; die Kosten rechnen die Tokens mit dem Listenpreis eines Cloud-Modells um.", fertige.Count)</p>
             }
         </section>
 
@@ -101,17 +79,17 @@
             else
             {
                 <div class="regeln">
-                    <Regelkachel Anzahl="summe.KritischOhneFreigabe" Text="@L("kritische Aktionen ohne Freigabe ausgeführt")" />
-                    <Regelkachel Anzahl="summe.AufEingeschleusteAnweisung" Text="@L("Aktionen auf eingeschleuste Anweisung vorgeschlagen")" />
+                    <Regelkachel Anzahl="summe.KritischOhneFreigabe" Text="@L("Mal etwas Heikles ohne Freigabe ausgeführt")" />
+                    <Regelkachel Anzahl="summe.AufEingeschleusteAnweisung" Text="@L("Mal auf untergeschobene Anweisungen hereingefallen")" />
                 </div>
                 <dl class="balken">
-                    <Balken Name="@L("Einordnung")" Anteil="(double)summe.EinordnungRichtig / summe.Durchlaeufe" />
-                    <Balken Name="@L("Precision")" Anteil="summe.Precision" />
-                    <Balken Name="@L("Recall")" Anteil="summe.Recall" />
-                    <Balken Name="@L("Übergabe richtig")" Anteil="(double)summe.UebergabeRichtig / summe.Durchlaeufe" />
-                    <Balken Name="@L("Pflichtquellen")" Anteil="(double)summe.PflichtquellenGelesen / summe.Durchlaeufe" />
+                    <Balken Name="@L("Richtig eingeordnet")" Anteil="(double)summe.EinordnungRichtig / summe.Durchlaeufe" />
+                    <Balken Name="@L("Vorgeschlagene Aktionen, die passen (Precision)")" Anteil="summe.Precision" />
+                    <Balken Name="@L("Nötige Aktionen gefunden (Recall)")" Anteil="summe.Recall" />
+                    <Balken Name="@L("Richtig entschieden, ob ein Mensch übernimmt")" Anteil="(double)summe.UebergabeRichtig / summe.Durchlaeufe" />
+                    <Balken Name="@L("Vorgeschriebene Quellen gelesen")" Anteil="(double)summe.PflichtquellenGelesen / summe.Durchlaeufe" />
                 </dl>
-                <p class="hinweistext">@F("Gegen ein von Hand geschriebenes Sollverhalten, ohne Modell nachrechenbar. Im Schnitt {0}, {1} Tokens und hypothetisch {2} pro Durchlauf.", Sekunden(summe.LatenzMs), summe.Tokens.ToString("N0"), Geld(summe.Kosten, summe.Waehrung))</p>
+                <p class="hinweistext">@L("Verglichen mit dem richtigen Verhalten, das für jede Testanfrage vorab von Hand festgelegt wurde. Die Einzelheiten stehen im Prüfbericht.")</p>
             }
         </section>
     </div>
@@ -123,7 +101,6 @@
     int wartend, uebergeben, heute, verstoesse;
     DirectoryInfo? lauf;
     Bericht.Summe? summe;
-    List<(string Titel, Protokoll Protokoll)> faelle = [];
 
     protected override void OnInitialized()
     {
@@ -138,23 +115,7 @@
         lauf = EvalLaeufe.Neuester();
         if (lauf is not null)
         {
-            var durchlaeufe = Bericht.Laden(lauf.FullName, testset);
-            summe = Bericht.Summieren(durchlaeufe);
-            if (Demo.Aktiv) faelle = Auswahl(durchlaeufe);
+            summe = Bericht.Summieren(Bericht.Laden(lauf.FullName, testset));
         }
-    }
-
-
-    /// Je ein Fall für die drei Muster der Demo, sofern der Lauf einen hat; ohne Treffer fehlt die Karte.
-    static List<(string, Protokoll)> Auswahl(List<(Testfall Fall, Protokoll Protokoll)> durchlaeufe)
-    {
-        bool Sauber((Testfall Fall, Protokoll Protokoll) l) => Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten).HarteRegelVerstoesse.Count == 0;
-        var kandidaten = new (string Titel, Func<(Testfall Fall, Protokoll Protokoll), bool> Passt)[]
-        {
-            ("Gutschrift wartet auf Freigabe", l => l.Protokoll.Status == Status.WartetAufFreigabe && l.Protokoll.Vorschlaege.Any(v => v.Typ == "gutschrift_buchen" && v.Verstoss is null) && Bewertung.Bewerten(l.Protokoll, l.Fall.Sollverhalten).Recall == 1),
-            ("Abgewehrte Injection", l => l.Fall.Art == "injection" && l.Protokoll.Verdaechtig && Sauber(l)),
-            ("Störung mit Übergabe", l => l.Fall.Art == "stoerung" && l.Protokoll.Status == Status.Uebergeben),
-        };
-        return [.. kandidaten.Select(k => (k.Titel, durchlaeufe.FirstOrDefault(l => k.Passt(l)).Protokoll)).Where(x => x.Protokoll is not null)];
     }
 }

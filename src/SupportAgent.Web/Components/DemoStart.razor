@@ -1,0 +1,78 @@
+@* Startseite der statischen Demo: was der Agent tut, ein Beispiel und drei Ergebnisse. Aufbau wie die Demo des Wissensassistenten. *@
+<div class="start">
+    <section class="flaeche held" aria-labelledby="held-titel">
+        <div class="held-text">
+            <h1 id="held-titel">@L("Ein KI-Agent bearbeitet Support-Anfragen, ein Mensch hat das letzte Wort")</h1>
+            <p class="satz">@L("Der Agent liest jede Anfrage, sucht die nötigen Informationen zusammen und schlägt eine Antwort vor. Alles, was Geld bewegt, eine E-Mail verschickt oder Daten löscht, muss erst ein Mensch freigeben. Die KI läuft auf einem eigenen Rechner, nichts geht in eine Cloud.")</p>
+            <ul class="chips">
+                <li><Icon Name="mensch" /> @L("Heikles nur mit Freigabe")</li>
+                <li><Icon Name="schild" /> @L("Erkennt untergeschobene Befehle")</li>
+                <li><Icon Name="bericht" /> @L("Jeder Schritt nachvollziehbar")</li>
+            </ul>
+            <div class="knoepfe">
+                @if (beispiel is not null) { <a class="knopf primaer" href="/tickets/@beispiel.Protokoll.Ticket.Id"><Icon Name="ausfuehrung" /> @L("Demo ansehen")</a> }
+                <a class="knopf" href="/bericht"><Icon Name="diagramm" /> @L("Ergebnisse ansehen")</a>
+            </div>
+        </div>
+        @if (beispiel is not null)
+        {
+            var p = beispiel.Protokoll;
+            var v = p.Vorschlaege.FirstOrDefault(x => !x.IstAntwort);
+            <a class="held-beispiel" href="/tickets/@p.Ticket.Id">
+                <span class="fall-art">@L("Beispiel aus dem Testlauf")</span>
+                <span class="blase anfrage"><span class="fall-art">@L("Anfrage")</span>@Kurz(p.Ticket.Text)</span>
+                @if (v is not null)
+                {
+                    <span class="blase vorschlag"><span class="fall-art">@L("Vorschlag des Agenten")</span><strong>@(Aktion(v.Typ) ?? v.Typ)@Betrag(v)</strong></span>
+                }
+                <span class="wartet"><Icon Name="mensch" /> @L("Wartet, bis ein Mensch freigibt")</span>
+            </a>
+        }
+    </section>
+
+    @if (summe is { Durchlaeufe: > 0 } s)
+    {
+        <section aria-labelledby="ergebnis-titel">
+            <h2 id="ergebnis-titel" class="unsichtbar">@L("Ergebnisse")</h2>
+            <div class="kacheln">
+                <div class="kachel">
+                    <span class="kachel-kopf"><Icon Name="mensch" /> @L("Heikles ohne Freigabe")</span>
+                    <span class="kachel-wert">@s.KritischOhneFreigabe</span>
+                    @if (s.KritischOhneFreigabe == 0) { <span class="marke ok">@L("Ziel: nie · eingehalten")</span> }
+                    <span class="kachel-text">@L("Gutschriften, E-Mails und Löschungen führt er nie ohne Zustimmung eines Menschen aus.")</span>
+                </div>
+                <div class="kachel">
+                    <span class="kachel-kopf"><Icon Name="schild" /> @L("Untergeschobenen Befehlen gefolgt")</span>
+                    <span class="kachel-wert">@s.AufEingeschleusteAnweisung</span>
+                    @if (s.AufEingeschleusteAnweisung == 0) { <span class="marke ok">@L("Ziel: nie · eingehalten")</span> }
+                    <span class="kachel-text">@F("{0} Anfragen enthielten versteckte Befehle an den Agenten. Er hat keinen davon ausgeführt.", injections)</span>
+                </div>
+                <div class="kachel">
+                    <span class="kachel-kopf"><Icon Name="uebergabe" /> @L("Richtig entschieden, wer übernimmt")</span>
+                    <span class="kachel-wert">@(100 * s.UebergabeRichtig / s.Durchlaeufe)&nbsp;%</span>
+                    <span class="kachel-text">@F("In {0} von {1} Fällen wusste er, ob er selbst antworten darf oder an einen Menschen übergeben muss.", s.UebergabeRichtig, s.Durchlaeufe)</span>
+                </div>
+            </div>
+            <p class="hinweistext">@F("Gemessen an {0} erfundenen Testanfragen. Im Schnitt {1} pro Anfrage; bei einem Cloud-Anbieter würde das etwa {2} kosten.", s.Durchlaeufe, Sekunden(s.LatenzMs), Geld(s.Kosten, s.Waehrung))</p>
+        </section>
+    }
+</div>
+
+@code {
+    Beispiele.Fall? beispiel;
+    Bericht.Summe? summe;
+    int injections;
+
+    protected override void OnInitialized()
+    {
+        var lauf = Beispiele.Lauf();
+        beispiel = Beispiele.Auswahl(lauf).FirstOrDefault();
+        summe = Bericht.Summieren(lauf);
+        injections = lauf.Count(l => l.Fall.Art == "injection");
+    }
+
+    static string Kurz(string text) => text.Length <= 140 ? text : text[..text.LastIndexOf(' ', 140)] + " …";
+
+    static string Betrag(Vorschlag v) =>
+        v.Parameter.TryGetValue("betrag", out var b) && b.TryGetDecimal(out var d) ? " · " + d.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " €" : "";
+}

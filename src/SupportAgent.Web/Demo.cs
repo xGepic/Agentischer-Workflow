@@ -43,9 +43,9 @@ public static partial class Demo
                     await File.WriteAllTextAsync(Path.Combine(ordner, Datei(pfad)), Umschreiben(html));
                 }
 
-                // Stylesheet mit seinem Namen samt Fingerabdruck daneben legen.
-                foreach (Match css in Stylesheet().Matches(await http.GetStringAsync("/")))
-                    await File.WriteAllBytesAsync(Path.Combine(ordner, css.Groups[1].Value), await http.GetByteArrayAsync("/" + css.Groups[1].Value));
+                // Stylesheet und Skript mit ihrem Namen samt Fingerabdruck daneben legen.
+                foreach (Match datei in Asset().Matches(await http.GetStringAsync("/")))
+                    await File.WriteAllBytesAsync(Path.Combine(ordner, datei.Groups[1].Value), await http.GetByteArrayAsync("/" + datei.Groups[1].Value));
                 Console.WriteLine($"{sprache}: {gesehen.Count} Seiten → {ordner}");
             }
             await File.WriteAllTextAsync(Path.Combine(ziel, "index.html"),
@@ -79,6 +79,6 @@ public static partial class Demo
     [GeneratedRegex("href=\"/sprache/(de|en)\\?zurueck=([^\"]*)\"")]
     private static partial Regex Sprachlink();
 
-    [GeneratedRegex("href=\"(app\\.[^\"]*\\.css)\"")]
-    private static partial Regex Stylesheet();
+    [GeneratedRegex("(?:href|src)=\"((?:app|thema)\\.[^\"/]*\\.(?:css|js))\"")]
+    private static partial Regex Asset();
 }
