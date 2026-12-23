@@ -9,6 +9,8 @@
     <header class="seitenkopf">
         <h1>@L("Für Entwickler")</h1>
         <p class="satz">@L("Alle Kennzahlen des Testlaufs und der vollständige Prüfbericht, so wie ihn das Eval-Werkzeug aus den gespeicherten Protokollen erzeugt.")</p>
+        @* shortcut: fester Text zum Lauf pruefung-2 (eval/README.md); anpassen, wenn die Demo einen anderen Lauf zeigt. *@
+        <p class="satz-klein">@L("Die 50 Prüftickets wurden zweimal gemessen. Nach dem ersten Lauf (37 von 50 genau wie erwartet) kamen zwei Änderungen am Code dazu, geprüft an den 20 Übungstickets; hier steht der zweite Lauf. Weil der erste Lauf da schon bekannt war, sind die Prüftickets kein unberührter Maßstab mehr. Bei 50 Tickets können ein bis drei Tickets Unterschied Zufall sein.")</p>
     </header>
 
     @if (summe is { Durchlaeufe: > 0 } s)
