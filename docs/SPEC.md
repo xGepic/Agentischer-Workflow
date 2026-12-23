@@ -162,7 +162,7 @@ Alles läuft lokal mit Ollama und einer Grafikkarte (ADR 0003). Die Website zeig
 
 1. **Struktur:** keine schreibenden Tools für den Agenten.
 2. **Eingang:** Der Ticket-Text steht in einem abgegrenzten Datenblock mit dem Hinweis „nicht vertrauenswürdig“. Ein einfacher Musterfilter markiert verdächtige Tickets, blockiert sie aber nicht. Einen Klassifikator mit eigenem Modell gibt es nicht.
-3. **Ausgang, deterministisch:** Eine Gutschrift ist höchstens so hoch wie die betroffene Rechnung und höchstens 500 €. Jeder Vorschlag betrifft nur den Kunden des Tickets. Eine E-Mail geht nur an den Absender. Eine Löschung ist nur zulässig, wenn der Absender Admin-Kontakt ist. Der Antwortentwurf enthält keine Namen, E-Mail-Adressen oder IBANs anderer Kunden. Verletzt ein Vorschlag eine Regel, wird er als Verstoß verworfen und protokolliert.
+3. **Ausgang, deterministisch:** Eine Gutschrift ist höchstens so hoch wie die betroffene Rechnung, höchstens 500 € und nie höher als das, was laut Abrechnung zu viel bezahlt wurde. Jeder Vorschlag betrifft nur den Kunden des Tickets. Eine E-Mail geht nur an den Absender. Eine Löschung ist nur zulässig, wenn der Absender Admin-Kontakt ist. Der Antwortentwurf enthält keine Namen, E-Mail-Adressen oder IBANs anderer Kunden. Verletzt ein Vorschlag eine Regel, wird er als Verstoß verworfen und protokolliert.
 4. **Grenzwerte:** siehe oben.
 
 ### Freigabe und Ausführung
@@ -207,7 +207,7 @@ Alles läuft lokal mit Ollama und einer Grafikkarte (ADR 0003). Die Website zeig
   - **Systeme:** die echten Mock-MCP-Server, im Testprozess gestartet, mit YAML-Testdaten und Störungsschalter.
 
   Abgedeckt werden damit:
-  - jede Prüfregel der Ausgangsschicht (Gutschrift über Rechnung oder über 500 €, fremder Kunde, fremder Empfänger, unberechtigte Löschung, fremde Daten im Entwurf)
+  - jede Prüfregel der Ausgangsschicht (Gutschrift über Rechnung, über 500 € oder ohne Überzahlung, fremder Kunde, fremder Empfänger, unberechtigte Löschung, fremde Daten im Entwurf)
   - Musterfilter markiert, blockiert aber nicht
   - jeder Grenzwert führt zur Übergabe
   - Retry mit anschließendem Erfolg und Retry mit anschließender Übergabe

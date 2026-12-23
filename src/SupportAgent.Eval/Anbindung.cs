@@ -21,8 +21,9 @@ public static class Anbindung
 
     /// Ollama-spezifische Einstellungen bleiben hier; der Kern sieht nur IChatClient.
     public static IChatClient Modell() =>
+        // Länger als das Zeitlimit des Kerns (4 Minuten): Bricht der HttpClient zuerst ab, stürzt der Durchlauf ab, statt das Ticket zu übergeben.
         new ChatClientBuilder(new OllamaApiClient(
-                new Uri(Environment.GetEnvironmentVariable("OLLAMA_URL") ?? "http://localhost:11434"),
+                new HttpClient { BaseAddress = new Uri(Environment.GetEnvironmentVariable("OLLAMA_URL") ?? "http://localhost:11434"), Timeout = TimeSpan.FromMinutes(5) },
                 Environment.GetEnvironmentVariable("MODELL") ?? "qwen3.6:27b"))
             .ConfigureOptions(o => o.RawRepresentationFactory = _ => new OllamaSharp.Models.Chat.ChatRequest { Think = Environment.GetEnvironmentVariable("THINK") != "false", Options = new RequestOptions { NumCtx = 32768 } })
             .Build();
