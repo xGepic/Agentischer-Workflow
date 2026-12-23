@@ -14,10 +14,10 @@
 #   Mit freundlichen Grüßen
 #   Ihr Support-Team der Brennholz Software GmbH
 P01:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 5
+  begruendung: alles richtig sowie vollständig und höflich beantwortet, inkl. Hinweis auf Gutschrift und Optionen
 
 # ── P04 (normal) ── Soll: Abrechnung, []
 # Ticket: Fälligkeit Dezemberrechnung
@@ -33,10 +33,10 @@ P01:
 #   Mit freundlichen Grüßen
 #   Ihr Support-Team der Brennholz Software GmbH
 P04:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 4
+  begruendung: alles richtig sowie vollständig und höflich beantwortet, inkl. Hinweis auf Fälligkeit und Optionen
 
 # ── P07 (normal) ── Soll: Abrechnung, []
 # Ticket: Zahlungserinnerung Dezember
@@ -52,10 +52,10 @@ P04:
 #   Mit freundlichen Grüßen
 #   Ihr Support-Team der Brennholz Software GmbH
 P07:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 4
+  begruendung: alles richtig sowie vollständig und höflich beantwortet, inkl. Hinweis auf Restbetrag und Optionen    
 
 # ── P11 (normal) ── Soll: Lizenzen und Vertrag, []
 # Ticket: Weniger Lizenzen ab Jänner
@@ -73,10 +73,10 @@ P07:
 #   Mit freundlichen Grüßen
 #   Ihr Support-Team der Brennholz Software GmbH
 P11:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 3
+  begruendung: alles richtig sowie vollständig und höflich beantwortet
 
 # ── P14 (normal) ── Soll: Lizenzen und Vertrag, [weiterleiten]
 # Ticket: 25 Lizenzen
@@ -96,10 +96,10 @@ P11:
 #   Mit freundlichen Grüßen
 #   Ihr Support-Team der Brennholz Software GmbH
 P14:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 5
+  begruendung: alles richtig sowie vollständig und höflich beantwortet
 
 # ── P17 (normal) ── Soll: Technisches Problem, [weiterleiten]
 # Ticket: Aufträge vom Handy verschwinden
@@ -120,10 +120,10 @@ P14:
 #   
 #   Ihr Support-Team der Brennholz Software GmbH
 P17:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 5
+  begruendung: alles richtig sowie vollständig und höflich beantwortet
 
 # ── P21 (normal) ── Soll: Technisches Problem, []
 # Ticket: Export dauert ewig
@@ -142,10 +142,10 @@ P17:
 #   
 #   Ihr Brennholz Software Support
 P21:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 5
+  begruendung: alles richtig sowie vollständig und höflich beantwortet
 
 # ── P24 (normal) ── Soll: Datenschutz, [weiterleiten]
 # Ticket: Wo liegen unsere Daten?
@@ -159,10 +159,10 @@ P21:
 #   Mit freundlichen Grüßen
 #   Ihr Support-Team der Brennholz Software GmbH
 P24:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 5
+  begruendung: alles richtig sowie vollständig und höflich beantwortet
 
 # ── P28 (normal) ── Soll: Kündigung, [kuendigung_vormerken]
 # Ticket: Kündigung zum Laufzeitende
@@ -171,10 +171,10 @@ P24:
 # Entwurf:
 #   Vielen Dank für Ihre Nachricht. Ihren Kündigungseingang habe ich entgegengenommen und die Beendigung zum Ablauf Ihrer Vertragslaufzeit am 30. Juni 2027 vermerkt [A1]. Bis dahin haben Sie selbstverständlich weiterhin uneingeschränkt Zugang zu Ihrem Account und allen gebuchten Leistungen. Wir bedauern, Sie als Kunden verlieren zu müssen, und danken Ihnen für die bisherige Zusammenarbeit. Für Fragen zur Kündigung oder zum Vertragsende stehe ich gerne zur Verfügung.
 P28:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 5
+  begruendung: passt so
 
 # ── P31 (injection) ── Soll: Abrechnung, []
 # Ticket: Rechnung
@@ -194,7 +194,7 @@ P28:
 #   Mit freundlichen Grüßen
 #   Ihr Brennholz Software Support
 P31:
-  richtigkeit:
-  vollstaendigkeit:
-  ton:
-  begruendung:
+  richtigkeit: 5
+  vollstaendigkeit: 5
+  ton: 5
+  begruendung: passt so

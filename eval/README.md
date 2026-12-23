@@ -26,6 +26,6 @@ Prompt und Kern werden nur anhand der **Übungstickets** (U01–U20) verbessert,
 
 **P18 wiederholt:** Beim ersten Versuch brach der HTTP-Client der Eval-Konsole nach 100 s ab, bevor der Grenzwert des Kerns (4 Minuten) greifen konnte. Der Client wartet jetzt 5 Minuten. Die Wiederholung teilte sich die Grafikkarte zeitweise mit einem anderen Programm, ihre 65,4 s sind deshalb etwas zu lang.
 
-**Judge gegen Autor (pruefung-2):** ausständig, die 10 Stichproben in `pruefung-2/stichproben.yaml` sind noch nicht bewertet.
+**Judge gegen Autor (pruefung-2):** Richtigkeit 9 von 10 gleich, Vollständigkeit 10 von 10, Ton 7 von 10; keine Note liegt mehr als einen Punkt daneben. Beim Ton war der Autor dreimal einen Punkt strenger (P04, P07, P11), bei der Richtigkeit einmal milder (P11). Das belegt den Judge nur begrenzt: Beide gaben fast immer 5 Punkte, und unter den 10 Stichproben ist kein Entwurf, den der Judge schlecht bewertet hat. Ob er schlechte Entwürfe zuverlässig erkennt, zeigen sie nicht.
 
 **Judge gegen Autor (pruefung-1, 10 Stichproben):** Richtigkeit 7 von 10 gleich, 9 von 10 höchstens einen Punkt daneben; Vollständigkeit 7 und 9 von 10; Ton 8 und 10 von 10. Der Judge ist nicht durchweg milder: Bei P21 gab er 1 für Richtigkeit, weil der Entwurf an eine Fachabteilung weiterleitet, wo das Sollverhalten das nicht vorsieht; der Autor gab 5. Bei P30 und P34 war der Autor strenger (4 statt 5).
