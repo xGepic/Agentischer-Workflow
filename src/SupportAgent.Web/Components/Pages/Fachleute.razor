@@ -135,7 +135,8 @@
                 {
                     <section class="flaeche" aria-labelledby="autor-titel">
                         <h2 id="autor-titel">@L("Judge gegen Autor")</h2>
-                        <p class="satz-klein">@F("{0} Entwürfe hat der Autor selbst benotet. Wie weit lag der Judge daneben?", stichproben)</p>
+                        @* shortcut: Der Nachsatz beschreibt die Stichproben von pruefung-2 (fast nur Fünfen); anpassen, wenn ein späterer Lauf schlecht benotete Stichproben enthält. *@
+                        <p class="satz-klein">@F("{0} Entwürfe hat der Autor selbst benotet. Wie weit lag der Judge daneben? Beide gaben fast immer 5 Punkte, und kein Entwurf mit schlechter Judge-Note ist darunter: Ob der Judge schlechte Entwürfe erkennt, zeigt der Vergleich nicht.", stichproben)</p>
                         <div class="vergleich">
                             @foreach (var (name, _, abstand) in dimensionen)
                             {

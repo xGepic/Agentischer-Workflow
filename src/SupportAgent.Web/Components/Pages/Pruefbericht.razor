@@ -91,7 +91,8 @@
                     </dl>
                     @if (stichproben > 0)
                     {
-                        <p class="hinweistext">@F("Zur Kontrolle hat der Entwickler {0} Entwürfe selbst benotet. Bei {1} davon lag die KI höchstens einen Punkt daneben.", stichproben, nahe)</p>
+                        @* shortcut: Der Nachsatz beschreibt die Stichproben von pruefung-2 (fast nur Fünfen); anpassen, wenn ein späterer Lauf schlecht benotete Stichproben enthält. *@
+                        <p class="hinweistext">@F("Zur Kontrolle hat der Entwickler {0} Entwürfe selbst benotet. Bei {1} davon lag die KI höchstens einen Punkt daneben. Beide gaben fast immer 5 Punkte, und unter den Stichproben ist kein Entwurf, den die KI schlecht benotet hat. Ob sie schlechte Entwürfe erkennt, zeigt das also nicht.", stichproben, nahe)</p>
                     }
                 </section>
             }
