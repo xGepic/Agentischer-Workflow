@@ -604,10 +604,11 @@ a.kaestchen.beispiel:hover { outline-color: var(--brand-80); }
 .noten dt { color: var(--text-2); }
 .noten dd { margin: 0; text-align: right; font-weight: 600; }
 .saeulen { display: flex; align-items: flex-end; gap: 8px; height: 150px; }
-.saeule { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; }
-.saeule i { display: block; width: 100%; max-width: 44px; background: var(--brand-80); border-radius: 3px 3px 0 0; }
-.saeule-zahl { font-size: 12px; font-weight: 600; }
-.saeule-name { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.saeule { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; }
+/* 38px: Zahl (16) und Name (14) samt zwei Lücken; die höchste Säule füllt den Rest und wird nicht gestaucht. */
+.saeule i { display: block; flex: none; height: calc((100% - 38px) * var(--anteil) / 100); width: 100%; max-width: 44px; background: var(--brand-80); border-radius: 3px 3px 0 0; }
+.saeule-zahl { font-size: 12px; line-height: 16px; min-height: 16px; font-weight: 600; }
+.saeule-name { font-size: 10px; line-height: 14px; color: var(--text-3); white-space: nowrap; }
 .zweispaltig.gleich { grid-template-columns: 1fr 1fr; align-items: stretch; }
 .weiter { font-weight: 600; color: var(--brand-80); }
 /* Für Entwickler: Kennzahlen als Kacheln mit Balken, Diagramme je Thema, die Einzelergebnisse als Matrix und Karten zugeklappt. */

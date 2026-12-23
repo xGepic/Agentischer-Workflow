@@ -98,11 +98,11 @@
             }
             <section class="flaeche" aria-labelledby="zeit-titel">
                 <h2 id="zeit-titel">@L("Wie lange eine Anfrage dauert")</h2>
-                <p class="satz-klein">@F("Im Schnitt {0}. Jede Säule zählt die Anfragen in einem Zeitraum von 10 Sekunden.", Sekunden(summe.LatenzMs))</p>
+                <p class="satz-klein">@F("Im Schnitt {0}. Jede Säule zählt die Anfragen in einem Zeitraum von 10 Sekunden; darunter steht der Zeitraum in Sekunden.", Sekunden(summe.LatenzMs))</p>
                 <div class="saeulen" role="img" aria-label="@string.Join(", ", dauer.Select((n, i) => $"{i * 10}–{i * 10 + 10} s: {n}"))">
                     @for (var i = 0; i < dauer.Length; i++)
                     {
-                        <div class="saeule"><span class="saeule-zahl">@(dauer[i] > 0 ? dauer[i] : "")</span><i style="height:@Prozent((double)dauer[i] / dauer.Max())%"></i><span class="saeule-name">@(i * 10)–@(i * 10 + 10)&nbsp;s</span></div>
+                        <div class="saeule"><span class="saeule-zahl">@(dauer[i] > 0 ? dauer[i] : "")</span><i style="--anteil:@Prozent((double)dauer[i] / dauer.Max())"></i><span class="saeule-name">@(i * 10)–@(i * 10 + 10)</span></div>
                     }
                 </div>
                 <p class="hinweistext">@F("Die KI lief auf einem eigenen Rechner. Bei einem Cloud-Anbieter würde eine Anfrage etwa {0} kosten.", Geld(summe.Kosten, summe.Waehrung))</p>
